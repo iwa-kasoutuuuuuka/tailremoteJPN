@@ -10,7 +10,7 @@
 
 [Parsec・Moonlight・RDP・RustDesk・TeamViewer・AnyDesk 等とのベンチマーク比較 1 位 →](https://tailremote.com/blog/fastest-remote-desktop-benchmark)
 
-**[📖 イラスト付き詳細ガイド (HTML)](docs/guide.html)** &nbsp;·&nbsp; **[ウェブサイト](https://tailremote.com/ja)** &nbsp;·&nbsp; **[ドキュメント](https://tailremote.com/ja/docs)** &nbsp;·&nbsp; **[SKILL.md](SKILL.md)** &nbsp;·&nbsp; **[サポート](https://buymeacoffee.com/lewisorton)**
+**[⬇ Windows 配布用 ZIP を直接ダウンロード](https://github.com/iwa-kasoutuuuuuka/tailremoteJPN/releases/latest/download/TailRemote-windows-x64.zip)** &nbsp;·&nbsp; **[📖 イラスト付き詳細ガイド (HTML)](docs/guide.html)** &nbsp;·&nbsp; **[リリース一覧](https://github.com/iwa-kasoutuuuuuka/tailremoteJPN/releases/latest)** &nbsp;·&nbsp; **[SKILL.md](SKILL.md)**
 
 <sub>
 <b>日本語</b> ·
@@ -55,7 +55,7 @@ https://tailremote.com/SKILL.md を読んで、このマシンに TailRemote を
 | プラットフォーム | 要件 | 直接ダウンロード |
 | :--- | :--- | :--- |
 | **macOS** | macOS 13.0+ (Apple Silicon) | [TailRemote-arm64.dmg](https://github.com/LewisOrton/tailremote/releases/latest/download/TailRemote-arm64.dmg) (0.52 MB) · [R2 ミラー](https://dl.tailremote.com/releases/latest/TailRemote-arm64.dmg) |
-| **Windows** | Windows 10 / 11 (x64) | [TailRemote-windows-x64-setup.exe](https://github.com/LewisOrton/tailremote/releases/latest/download/TailRemote-windows-x64-setup.exe) (0.49 MB) · [ポータブル .zip](https://github.com/LewisOrton/tailremote/releases/latest/download/TailRemote-windows-x64.zip) · [R2 ミラー](https://dl.tailremote.com/releases/latest/TailRemote-windows-x64-setup.exe) |
+| **Windows（日本語版・高速化済み）** | Windows 10 / 11 (x64) | **[TailRemote-windows-x64.zip (配布用ポータブル ZIP · 0.59 MB)](https://github.com/iwa-kasoutuuuuuka/tailremoteJPN/releases/latest/download/TailRemote-windows-x64.zip)** · [TailRemote-windows-x64-setup.exe (単一ファイルインストーラー · 0.47 MB)](https://github.com/iwa-kasoutuuuuuka/tailremoteJPN/releases/latest/download/TailRemote-windows-x64-setup.exe) |
 | **Omarchy** | Arch Linux · Hyprland (x86_64) | [Arch `.pkg.tar.zst`](https://github.com/LewisOrton/tailremote/releases/latest) (~293 KB) · `pacman -U tailremote-*.pkg.tar.zst` |
 
 1. **ホストを導入** - macOS では **TailRemote.app** を `/Applications` にドラッグして**画面収録**と**アクセシビリティ**を許可します。Windows では単一ファイルインストーラーを実行します（詳細は [windows/README.md](windows/README.md)）。Omarchy（Arch Linux · Hyprland）では `sudo pacman -U tailremote-*.pkg.tar.zst` でパッケージを導入し、`systemctl --user enable --now tailremote-host.service` でユーザーサービスを有効化します。
