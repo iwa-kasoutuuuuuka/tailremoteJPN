@@ -378,6 +378,12 @@ void render(bool forceLayout) {
         hintText = T(tv::i18n::Key::TailscaleHttpsRequired);
     else if (isTailscaleUnexpectedError())
         hintText = T(tv::i18n::Key::AiTailscaleFailed);
+    else if (model.networkError == L"Install Tailscale for Windows")
+        hintText = T(tv::i18n::Key::TailscaleInstallWin);
+    else if (model.networkError == L"Connect to Tailscale")
+        hintText = T(tv::i18n::Key::TailscaleConnect);
+    else if (model.networkError == L"Tailscale is reconnecting...")
+        hintText = T(tv::i18n::Key::TailscaleReconnecting);
     else if (!model.networkError.empty())
         hintText = model.networkError;
     else

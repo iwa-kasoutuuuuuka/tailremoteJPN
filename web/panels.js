@@ -6,7 +6,7 @@ const $ = (id) => document.getElementById(id);
 
 export function formatNetworkPath(path) {
   if (!path) return '';
-  if (path === 'direct') return 'Direct';
+  if (path === 'direct') return t('panel.direct');
   if (path.startsWith('relay:')) {
     const region = path.slice(6).trim();
     return region ? 'DERP (' + region + ')' : 'DERP';
@@ -553,13 +553,13 @@ export function installPanels({
     const codecSelect = codecRow.querySelector('select');
     const readings = el('dl', null, 'readings');
     function reading(label) {
-      const value = el('dd', 'Waiting for media…');
+      const value = el('dd', t('panel.waitingMedia'));
       readings.append(el('dt', label), value);
       return value;
     }
-    const sender = reading('Host Encoder');
-    const receiver = reading('Browser Decoder');
-    const network = reading('Connection');
+    const sender = reading(t('panel.hostEncoder'));
+    const receiver = reading(t('panel.browserDecoder'));
+    const network = reading(t('panel.connection'));
     const relayFixRow = el('dd', null, 'relay-fix-row');
     relayFixRow.hidden = true;
     const relayFixBtn = el('button', t('panel.relayFixAction'), 'relay-fix-btn');
@@ -568,7 +568,7 @@ export function installPanels({
     relayFixBtn.onclick = async () => {
       const path = formatNetworkPath(lastNetworkPath) || 'DERP';
       const detail = lastRttText ? ' (' + lastRttText + ')' : '';
-      const host = getHost().name || 'this host';
+      const host = getHost().name || t('panel.thisHost');
       const prompt = t('panel.relayFixPrompt', { path, detail, host });
       try {
         await navigator.clipboard.writeText(prompt);
@@ -643,7 +643,7 @@ export function installPanels({
     let lastRttText = '';
     let lastMbpsText = '';
     const renderNetwork = () => {
-      network.textContent = join(formatNetworkPath(lastNetworkPath), lastRttText, lastMbpsText) || 'Waiting for network…';
+      network.textContent = join(formatNetworkPath(lastNetworkPath), lastRttText, lastMbpsText) || t('panel.waitingNetwork');
       relayFixRow.hidden = !lastNetworkPath.startsWith('relay:');
     };
     const join = (...values) => values.filter(Boolean).join(' · ');
@@ -676,7 +676,7 @@ export function installPanels({
           'totalEncodeTime',
           'framesEncoded',
           previousSender,
-        ) || 'Waiting for encoder…';
+        ) || t('panel.waitingEncoder');
       lastNetworkPath = record.networkPath || '';
       renderNetwork();
       previousSender = record;
@@ -705,7 +705,7 @@ export function installPanels({
           'framesDecoded',
           previousReceiver,
         ),
-        Number.isFinite(inbound.framesDropped) && `dropped ${inbound.framesDropped}`,
+        Number.isFinite(inbound.framesDropped) && t('panel.dropped', { n: inbound.framesDropped }),
       );
       lastRttText = Number.isFinite(pair?.currentRoundTripTime)
         ? `${Math.round(pair.currentRoundTripTime * 1000)} ms RTT`

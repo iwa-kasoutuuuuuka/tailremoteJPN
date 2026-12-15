@@ -516,7 +516,7 @@ export function installTransfer({ stage, zoom, getCurrent, getDisplay, getHostNa
             x: pt.x,
             y: pt.y,
             display: displayId || resolvedTarget.display || '',
-            appLabel: resolvedTarget.label || 'App',
+            appLabel: resolvedTarget.label || t('transfer.defaultApp'),
             pasteShortcut: resolvedTarget.pasteShortcut || '',
             interactionSeq: dropInteractionSeq,
             sessionKey: dropSessionKey,

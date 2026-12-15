@@ -90,27 +90,51 @@ HttpResult localApi(const wchar_t* method, const wchar_t* path, const std::strin
 }
 
 void printHelp() {
-    std::fputs(
-        "TailRemote - Remote desktop over Tailscale\n"
-        "\n"
-        "Usage:\n"
-        "  tailremote                         Open the TailRemote desktop window\n"
-        "  tailremote start [--headless]      Launch host in background and wait until ready\n"
-        "  tailremote stop                    Stop the running TailRemote host\n"
-        "  tailremote status                  Show host status, URL, displays, and online peers\n"
-        "  tailremote url                     Print this device's HTTPS remote desktop URL\n"
-        "  tailremote update                  Check for updates and install if available\n"
-        "  tailremote direct on [--port N]    Enable Direct Network (LAN / VPN) listener\n"
-        "  tailremote direct off              Disable Direct Network listener\n"
-        "  tailremote direct rotate-token     Generate a new Direct Network passcode\n"
-        "  tailremote display add [--width W] [--height H] [--hidpi]\n"
-        "                                     Create or resize the virtual display\n"
-        "  tailremote display remove          Remove the virtual display\n"
-        "  tailremote wake <peer|mac>         Send Wake-on-LAN packet to an offline peer or MAC\n"
-        "  tailremote --help                  Show this help message\n"
-        "\n"
-        "Troubleshooting & agent guide: https://tailremote.com/SKILL.md\n",
-        stdout);
+    if (PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_JAPANESE) {
+        std::fputs(
+            "TailRemote - Tailscale 経由の超高速リモートデスクトップ\n"
+            "\n"
+            "使い方:\n"
+            "  tailremote                         TailRemote デスクトップウィンドウを開く\n"
+            "  tailremote start [--headless]      バックグラウンドでホストを起動し準備完了まで待機\n"
+            "  tailremote stop                    実行中の TailRemote ホストを停止\n"
+            "  tailremote status                  ホスト状態・URL・ディスプレイ・オンラインピアを表示\n"
+            "  tailremote url                     このデバイスの HTTPS リモートデスクトップ URL を表示\n"
+            "  tailremote update                  アップデートを確認し、利用可能ならインストール\n"
+            "  tailremote direct on [--port N]    ダイレクト接続（LAN / VPN）リスナーを有効化\n"
+            "  tailremote direct off              ダイレクト接続リスナーを無効化\n"
+            "  tailremote direct rotate-token     ダイレクト接続用の新しいパスコードを生成\n"
+            "  tailremote display add [--width W] [--height H] [--hidpi]\n"
+            "                                     仮想ディスプレイを作成または解像度変更\n"
+            "  tailremote display remove          仮想ディスプレイを削除\n"
+            "  tailremote wake <peer|mac>         オフラインのピアまたは MAC へ Wake-on-LAN を送信\n"
+            "  tailremote --help                  このヘルプを表示\n"
+            "\n"
+            "トラブルシューティング・エージェント向けガイド: https://tailremote.com/SKILL.md\n",
+            stdout);
+    } else {
+        std::fputs(
+            "TailRemote - Remote desktop over Tailscale\n"
+            "\n"
+            "Usage:\n"
+            "  tailremote                         Open the TailRemote desktop window\n"
+            "  tailremote start [--headless]      Launch host in background and wait until ready\n"
+            "  tailremote stop                    Stop the running TailRemote host\n"
+            "  tailremote status                  Show host status, URL, displays, and online peers\n"
+            "  tailremote url                     Print this device's HTTPS remote desktop URL\n"
+            "  tailremote update                  Check for updates and install if available\n"
+            "  tailremote direct on [--port N]    Enable Direct Network (LAN / VPN) listener\n"
+            "  tailremote direct off              Disable Direct Network listener\n"
+            "  tailremote direct rotate-token     Generate a new Direct Network passcode\n"
+            "  tailremote display add [--width W] [--height H] [--hidpi]\n"
+            "                                     Create or resize the virtual display\n"
+            "  tailremote display remove          Remove the virtual display\n"
+            "  tailremote wake <peer|mac>         Send Wake-on-LAN packet to an offline peer or MAC\n"
+            "  tailremote --help                  Show this help message\n"
+            "\n"
+            "Troubleshooting & agent guide: https://tailremote.com/SKILL.md\n",
+            stdout);
+    }
     std::fflush(stdout);
 }
 

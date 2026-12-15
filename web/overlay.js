@@ -415,6 +415,9 @@ export function initOverlay({
     if (isZh) {
       return `参考 https://tailremote.com/SKILL.md 排查以下问题：\n平台: ${platform}\n版本: ${version}\n场景: ${ctx}\n错误: ${err}\n状态: ${status}`;
     }
+    if (lang === 'ja') {
+      return `https://tailremote.com/SKILL.md を参考に以下の問題を診断してください：\nプラットフォーム: ${platform}\nバージョン: ${version}\n状況: ${ctx}\nエラー: ${err}\n状態: ${status}`;
+    }
     return `Troubleshoot this issue using https://tailremote.com/SKILL.md:\nPlatform: ${platform}\nVersion: ${version}\nContext: ${ctx}\nError: ${err}\nStatus: ${status}`;
   }
 

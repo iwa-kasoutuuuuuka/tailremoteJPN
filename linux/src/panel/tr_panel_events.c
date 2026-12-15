@@ -1,4 +1,5 @@
 #include "tr_panel_internal.h"
+#include "tr_panel_i18n.h"
 #include "xdg-shell-client-protocol.h"
 
 #include <math.h>
@@ -379,7 +380,7 @@ static void on_keyboard_key(void *data, struct wl_keyboard *kbd, uint32_t serial
         tr_panel_start_peer_probe_async(p);
         tr_panel_relayout(p);
         p->last_refresh_ms = tr_panel_monotonic_ms();
-        tr_panel_show_toast(p, "Devices refreshed", 1400);
+        tr_panel_show_toast(p, TR_T("Devices refreshed", "デバイス一覧を更新しました"), 1400);
     }
 }
 

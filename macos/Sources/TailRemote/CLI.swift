@@ -65,6 +65,30 @@ enum TailRemoteCLI {
     }
 
     private static func printHelp() {
+        if AppLanguage.resolveSystem() == "ja" {
+            out("""
+            TailRemote - Tailscale 経由の超高速リモートデスクトップ
+
+            使い方:
+              tailremote                         TailRemote デスクトップウィンドウを開く
+              tailremote start [--headless]      バックグラウンドでホストを起動し準備完了まで待機
+              tailremote stop                    実行中の TailRemote ホストを停止
+              tailremote status                  ホスト状態・URL・ディスプレイ・オンラインピアを表示
+              tailremote url                     このデバイスの HTTPS リモートデスクトップ URL を表示
+              tailremote update                  アップデートを確認し、利用可能ならインストール
+              tailremote display add --width W --height H [--hidpi]
+                                                 仮想ディスプレイを作成
+              tailremote display remove          仮想ディスプレイを削除
+              tailremote direct on [--port N]    ダイレクト接続（LAN / VPN）リスナーを有効化
+              tailremote direct off              ダイレクト接続リスナーを無効化
+              tailremote direct rotate-token     ダイレクト接続用の新しいアクセストークンを生成
+              tailremote wake <peer|mac>         オフラインのピアまたは MAC へ Wake-on-LAN を送信
+              tailremote --help                  このヘルプを表示
+
+            トラブルシューティング・エージェント向けガイド: https://tailremote.com/SKILL.md
+            """)
+            return
+        }
         out("""
         TailRemote - Remote desktop over Tailscale
 

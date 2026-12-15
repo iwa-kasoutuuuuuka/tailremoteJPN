@@ -1,5 +1,6 @@
 #include "tr_host_internal.h"
 #include "tr_settings.h"
+#include "panel/tr_panel_i18n.h"
 #include "wol/tr_wol.h"
 
 #include <fcntl.h>
@@ -48,7 +49,7 @@ static char *build_status_json(tr_host_t *host, const tailhttp_req_t *req, bool 
     tr_jb_kv_str(&jb, "name", host->hostname);
     tr_jb_kv_str(&jb, "platform", "linux");
     tr_jb_kv_str(&jb, "deviceType", host->device_type ? host->device_type : "desktop");
-    tr_jb_kv_str(&jb, "language", "en");
+    tr_jb_kv_str(&jb, "language", tr_panel_is_ja() ? "ja" : "en");
     tr_jb_kv_str(&jb, "url", host->url);
     tr_jb_kv_bool(&jb, "screenRecording", disp_count > 0);
     tr_jb_kv_bool(&jb, "accessibility", true);
@@ -358,7 +359,7 @@ void tr_host_handle_device(tr_host_t *host, tailhttp_conn_t *conn,
     tr_jb_kv_str(&jb, "service", "tailremote");
     tr_jb_kv_str(&jb, "name", hostname);
     tr_jb_kv_str(&jb, "deviceType", host->device_type ? host->device_type : "desktop");
-    tr_jb_kv_str(&jb, "language", "en");
+    tr_jb_kv_str(&jb, "language", tr_panel_is_ja() ? "ja" : "en");
     tr_jb_kv_bool(&jb, "viewing", viewing);
     if (!is_direct_req) {
         tr_lan_iface_t lans[16];

@@ -37,12 +37,37 @@ import {
   stopSession,
 } from './session.js';
 
+const VIEWER_HZ_CACHE_KEY = 'tr.hz.v1';
+
+function viewerHzCacheKey() {
+  try {
+    return `${VIEWER_HZ_CACHE_KEY}:${screen.width}x${screen.height}x${window.devicePixelRatio || 1}`;
+  } catch {
+    return VIEWER_HZ_CACHE_KEY;
+  }
+}
+
+function readCachedViewerHz() {
+  try {
+    const raw = Number(sessionStorage.getItem(viewerHzCacheKey()));
+    if (raw === 60 || raw === 90 || raw === 120) return raw;
+  } catch {}
+  return null;
+}
+
+function writeCachedViewerHz(hz) {
+  try {
+    sessionStorage.setItem(viewerHzCacheKey(), String(hz));
+  } catch {}
+}
+
 function measureViewerHz() {
   return new Promise((resolve) => {
     let done = false;
     const finish = (hz) => {
       if (done) return;
       done = true;
+      writeCachedViewerHz(hz);
       resolve(hz);
     };
     const fallback = setTimeout(() => finish(60), 400);
@@ -92,7 +117,8 @@ function startViewer() {
   const panel = $('panel');
   let host, display, prefs, input, panels, transfer;
   let hideTimer;
-  let viewerHz = 60;
+  const cachedHz = readCachedViewerHz();
+  let viewerHz = cachedHz || 60;
   let selectionGeneration = 0;
 
   const getHost = () => host;
@@ -125,19 +151,35 @@ function startViewer() {
     };
   }
 
+  const applyUpgradedFps = (nextFps) => {
+    if (!current?.id) return;
+    api('/api/sessions/' + encodeURIComponent(current.id) + '/stream', 'POST', {
+      fps: nextFps,
+      updateBitrate: true,
+      maxBitrateMbps: null,
+    }).catch(() => {});
+  };
+
   const viewerHzReady = measureViewerHz().then((hz) => {
     viewerHz = hz;
     if (display && prefs && !prefs.dataSaver) {
       const nextFps = streamMode(prefs).fps;
-      if (nextFps > prefs.fps) {
+      if (nextFps !== prefs.fps) {
         prefs.fps = nextFps;
         refreshBadges();
         if (current?.id && current.pc?.connectionState === 'connected') {
-          api('/api/sessions/' + encodeURIComponent(current.id) + '/stream', 'POST', {
-            fps: nextFps,
-            updateBitrate: true,
-            maxBitrateMbps: null,
-          }).catch(() => {});
+          applyUpgradedFps(nextFps);
+        } else if (current?.pc) {
+          const pc = current.pc;
+          const onConn = () => {
+            if (pc.connectionState === 'connected') {
+              pc.removeEventListener('connectionstatechange', onConn);
+              if (current?.pc === pc && !prefs?.dataSaver) applyUpgradedFps(prefs.fps);
+            } else if (pc.connectionState === 'closed' || pc.connectionState === 'failed') {
+              pc.removeEventListener('connectionstatechange', onConn);
+            }
+          };
+          pc.addEventListener('connectionstatechange', onConn);
         }
       }
     }
@@ -349,8 +391,6 @@ function startViewer() {
   }
 
   async function selectDisplay(next, push, generation = beginSelection(), matchViewer = true) {
-    if (!isSelectionCurrent(generation)) return;
-    await viewerHzReady;
     if (!isSelectionCurrent(generation)) return;
     if (next.isVirtual && matchViewer && !phoneViewer) {
       const isWin = host.platform === 'windows';
@@ -564,7 +604,7 @@ function startViewer() {
     zoom,
     getCurrent,
     getDisplay,
-    getHostName: () => host?.name || 'host',
+    getHostName: () => host?.name || t('transfer.defaultHost'),
   });
   input = installInput({
     zoom,

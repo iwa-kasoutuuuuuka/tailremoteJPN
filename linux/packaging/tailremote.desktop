@@ -2,6 +2,7 @@
 Type=Application
 Name=TailRemote
 Comment=Zero-client remote desktop over Tailscale
+Comment[ja]=Tailscale 経由のクライアント不要リモートデスクトップ
 Exec=/usr/bin/tailremote panel
 Icon=tailremote
 Terminal=false

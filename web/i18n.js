@@ -63,6 +63,7 @@ const DICT = {
     'toolbar.mouse': 'Mouse',
     'toolbar.mouseAria': 'Toggle mouse buttons',
     'toolbar.keys': 'Keys',
+    'toolbar.keyboard': 'Keyboard',
     'toolbar.fullscreen': 'Full screen',
     'toolbar.exitFullscreen': 'Exit full screen',
     'toolbar.fullscreenAria': 'Toggle full screen',
@@ -93,6 +94,15 @@ const DICT = {
     'panel.automaticCodec': 'Automatic ({codec})',
     'panel.relayFixAction': 'Copy AI fix prompt',
     'panel.relayFixCopied': 'Copied',
+    'panel.direct': 'Direct',
+    'panel.waitingMedia': 'Waiting for media…',
+    'panel.hostEncoder': 'Host Encoder',
+    'panel.browserDecoder': 'Browser Decoder',
+    'panel.connection': 'Connection',
+    'panel.thisHost': 'this host',
+    'panel.waitingNetwork': 'Waiting for network…',
+    'panel.waitingEncoder': 'Waiting for encoder…',
+    'panel.dropped': 'dropped {n}',
     'wol.section': 'Offline devices on this LAN',
     'wol.offline': 'Offline',
     'wol.wake': 'Wake',
@@ -143,6 +153,12 @@ const DICT = {
     'transfer.etaMinutes': '{m}m {s}s left',
     'transfer.folderProgress': '{name}/ ({done}/{total} files)',
     'transfer.multiProgress': '{count} items ({done}/{total} files)',
+    'transfer.defaultApp': 'App',
+    'transfer.defaultHost': 'host',
+    'err.vddNotInstalled': 'Virtual Display Driver is not installed. Click Add Virtual Display in the TailRemote panel on Windows to install it in one click.',
+    'err.reverseControl': 'Another device is already controlling this host.',
+    'err.requestFailed': 'Request failed ({status}).',
+    'err.unexpectedResponse': 'Host returned an unexpected response ({status}).',
   },
   'zh-Hans': {
     'stage.aria': '远程桌面',
@@ -436,7 +452,7 @@ const DICT = {
     'drop.copyToDesktop': 'デスクトップにコピー',
     'drop.copyToFolder': '{name} にコピー',
     'drop.copyToDownloads': 'ダウンロードにコピー',
-    'drop.pasteInto': 'ドロップして {name} にペースト',
+    'drop.pasteInto': 'ドロップして {name} に貼り付け',
     'mouse.controls': 'マウス操作',
     'mouse.left.aria': '左クリックまたは長押しでドラッグ',
     'mouse.mid.aria': '中クリックまたは長押しでドラッグ',
@@ -453,15 +469,19 @@ const DICT = {
     'conn.cancel': 'キャンセル',
     'conn.reconnect': '再接続',
     'conn.failed': 'リモートデスクトップに接続できませんでした。',
-    'ai.copy': 'AI にコピーして診断',
+    'ai.copy': 'AI 診断用にコピー',
     'ai.copied': 'コピー済み · AI に貼り付け',
     'conn.tryH264': 'H.264 低ビットレートで再試行',
+    'conn.diagIce': 'ICE {state} · ピア接続を待機中…',
+    'conn.diagNoVideo': 'ICE 接続完了 · 最初の映像フレームを待機中…',
+    'conn.diagDecode': 'ICE 接続完了 · {pkts} パケット受信、{decoded} フレームデコード済み',
     'conn.addVirtual': '仮想ディスプレイを追加',
-    'conn.sameDevice': 'これは自身のデスクトップです。TailRemote メニューから別のデバイスを選んでください。',
+    'conn.sameDevice': 'これはこのデバイスのデスクトップです。TailRemote メニューから別のデバイスを選んでください。',
     'conn.displayGone': 'このディスプレイは切断されました。',
     'conn.needScreenPerm': 'ホスト側で「画面収録」権限を許可してください。',
     'conn.noDisplay': 'このデバイスにディスプレイが接続されていません。',
     'conn.activeOtherTab': 'このディスプレイは別のタブで表示中です。',
+    'conn.noWebRTC': 'このブラウザは WebRTC に対応していません。',
     'conn.directionSwitched': '操作権限が相手のデスクトップに切り替わりました。',
     'conn.lost': '接続が切断されました。',
     'conn.reverseControl': '{name} がこのデバイスを操作中です。切り替えると現在のリモートセッションが切断されます。',
@@ -480,6 +500,7 @@ const DICT = {
     'toolbar.mouse': 'マウス',
     'toolbar.mouseAria': 'マウスボタンを表示/非表示',
     'toolbar.keys': 'キー',
+    'toolbar.keyboard': 'キーボード',
     'toolbar.fullscreen': '全画面',
     'toolbar.exitFullscreen': '全画面を終了',
     'toolbar.fullscreenAria': '全画面を切り替え',
@@ -493,10 +514,10 @@ const DICT = {
     'panel.openNamedNewTab': '{name} を新しいタブで開く',
     'panel.removeVirtual': '仮想ディスプレイを削除',
     'panel.addVirtualRow': '+ 仮想ディスプレイを追加',
-    'panel.addingVirtualDriver': '仮想ディスプレイを設定中… Windowsのドライバー確認が表示されたら許可してください',
+    'panel.addingVirtualDriver': '仮想ディスプレイを設定中… Windows のドライバー確認が表示されたら許可してください',
     'panel.addVirtualTitle': 'この画面と 1:1 で一致する仮想ディスプレイを作成',
     'panel.streamMode': 'モード',
-    'panel.auto': 'Maxxing',
+    'panel.auto': '最高画質',
     'panel.dataSaver': '省データ',
     'panel.streamModeDesc': '可能な限り鮮明で滑らかに表示します。省データは通信量を抑えます。',
     'panel.statsHud': '統計 HUD',
@@ -510,6 +531,15 @@ const DICT = {
     'panel.automaticCodec': '自動 ({codec})',
     'panel.relayFixAction': 'AI 診断プロンプトをコピー',
     'panel.relayFixCopied': 'コピー済み',
+    'panel.direct': '直接接続',
+    'panel.waitingMedia': 'メディアを待機中…',
+    'panel.hostEncoder': 'ホストエンコーダー',
+    'panel.browserDecoder': 'ブラウザデコーダー',
+    'panel.connection': '接続経路',
+    'panel.thisHost': 'このホスト',
+    'panel.waitingNetwork': 'ネットワーク情報を待機中…',
+    'panel.waitingEncoder': 'エンコーダーを待機中…',
+    'panel.dropped': 'ドロップ {n}',
     'wol.section': '同じ LAN 上のオフラインデバイス',
     'wol.offline': 'オフライン',
     'wol.wake': 'スリープ解除',
@@ -518,18 +548,21 @@ const DICT = {
     'time.hourAgo': '{n}時間前',
     'time.dayAgo': '{n}日前',
     'wol.sentVia': '{host} 経由でウェイクパケットを送信しました',
+    'wol.failed': 'デバイスのスリープ解除に失敗しました',
+    'panel.relayFixPrompt': 'https://tailremote.com/SKILL.md を読んで、{host} の TailRemote が {path}{detail} 経由でリレー接続になっている原因を診断し、直接 P2P 接続へ切り替える手順を教えてください。',
     'mode.retina': 'Retina',
     'mode.retinaAria': 'Retina スケーリング',
     'mode.retinaNote': 'macOS では 1× または 2× スケーリングのみ使用されます。',
     'mode.match': 'この画面に合わせる',
     'mode.matchSize': 'この画面に合わせる ({size})',
-    'mode.matchedSize': '一致済み ({size})',
+    'mode.matchedSize': '適用済み ({size})',
     'mode.matchVirtualTitle': 'この解像度を仮想ディスプレイに適用',
     'mode.matchPhysicalTitle': 'ホスト Mac のモニター解像度を変更',
     'mode.restore': '元に戻す',
     'mode.useVirtual': '仮想ディスプレイを使用',
     'mode.hostResolution': 'ホスト解像度',
     'transfer.uploadFailed': 'アップロードに失敗しました。',
+    'transfer.networkError': 'アップロード中にネットワークエラーが発生しました。',
     'transfer.copiedOn': '{name} でコピーされました',
     'transfer.copy': 'コピー',
     'transfer.downloadLabel': '「{name}」をダウンロード ({size})',
@@ -551,12 +584,18 @@ const DICT = {
     'transfer.toastCopiedClipboard': 'リモートクリップボードにコピー · {summary}',
     'transfer.savedToFolder': '{name} に保存',
     'transfer.toastSavedFolder': '{name} に保存 · {summary}',
-    'transfer.toastPastedInto': '{name} にペースト · {summary}',
-    'transfer.toastPasteManual': 'リモートクリップボードにコピーしました — {shortcut} でペースト',
+    'transfer.toastPastedInto': '{name} に貼り付け · {summary}',
+    'transfer.toastPasteManual': 'リモートクリップボードにコピーしました — {shortcut} で貼り付け',
     'transfer.etaSeconds': '残り {s}秒',
     'transfer.etaMinutes': '残り {m}分 {s}秒',
     'transfer.folderProgress': '{name}/ ({done}/{total} 件)',
     'transfer.multiProgress': '{count} 項目 ({done}/{total} 件)',
+    'transfer.defaultApp': 'アプリ',
+    'transfer.defaultHost': 'ホスト',
+    'err.vddNotInstalled': '仮想ディスプレイドライバーがインストールされていません。Windows 側の TailRemote パネルで「仮想ディスプレイを追加」をクリックするとワンクリックで導入できます。',
+    'err.reverseControl': '別のデバイスがこのホストを操作中です。',
+    'err.requestFailed': 'リクエストに失敗しました（{status}）。',
+    'err.unexpectedResponse': 'ホストから予期しない応答が返されました（{status}）。',
   },
   ko: {
     'stage.aria': '원격 데스크톱',
@@ -1482,18 +1521,49 @@ export function initLanguage() {
   }
 }
 
+const JA_HOST_ERRORS = {
+  'Incorrect passcode.': 'トークンが正しくありません。',
+  'Enter the passcode to connect.': '接続するにはトークンを入力してください。',
+  'Authentication required.': '認証が必要です。',
+  'Too many failed attempts. Try again in a minute.': '認証に複数回失敗しました。1分ほど待ってから再試行してください。',
+  'Direct Network is disabled.': 'ダイレクト接続が無効です。',
+  'Direct connection required.': 'ダイレクト接続が必要です。',
+  'Local access required.': 'ローカルからのアクセスが必要です。',
+  'Tailnet access required.': 'Tailnet からのアクセスが必要です。',
+  'Open TailRemote from another tailnet device': '別の Tailnet デバイスから TailRemote を開いてください。',
+  'Host session limit reached': 'ホストの同時セッション上限に達しました。',
+  'The other desktop is controlling this one.': '相手のデスクトップがこのデバイスを操作中です。',
+  'Session closed': 'セッションが終了しました。',
+  'Could not switch display': 'ディスプレイを切り替えられませんでした。',
+  'Display unavailable': 'ディスプレイが利用できません。',
+  'Display is no longer available': 'このディスプレイは利用できなくなりました。',
+  'Display disconnected': 'ディスプレイが切断されました。',
+  'Physical display modes unavailable': '物理ディスプレイの解像度モードを取得できません。',
+  'This monitor does not support that resolution at a compatible refresh rate.': 'このモニターは互換性のあるリフレッシュレートでその解像度に対応していません。',
+  'Could not update virtual display mode.': '仮想ディスプレイの解像度を変更できませんでした。',
+  'Cannot remove the only active display.': '唯一のアクティブなディスプレイは削除できません。',
+  'Clipboard write failed.': 'クリップボードへの書き込みに失敗しました。',
+  'File upload failed': 'ファイルのアップロードに失敗しました。',
+  'File is no longer available.': 'ファイルはすでに利用できなくなっています。',
+  'No update available.': '利用可能なアップデートはありません。',
+  'Could not send Wake-on-LAN packet.': 'Wake-on-LAN パケットを送信できませんでした。',
+};
+
 export function localizeError(raw, code, status) {
   if (code === 'vdd-not-installed') {
-    return 'Virtual Display Driver is not installed. Click Add Virtual Display in the TailRemote panel on Windows to install it in one click.';
+    return t('err.vddNotInstalled');
   }
   if (code === 'reverse-control') {
-    return 'Another device is already controlling this host.';
+    return t('err.reverseControl');
   }
   const msg = typeof raw === 'string' ? raw.trim() : '';
-  if (!msg) return status ? `Request failed (${status}).` : 'File upload failed.';
+  if (!msg) return status ? t('err.requestFailed', { status }) : t('transfer.uploadFailed');
+  if (currentLang === 'ja' && JA_HOST_ERRORS[msg]) {
+    return JA_HOST_ERRORS[msg];
+  }
   return msg;
 }
 
 export function localizeUnexpectedResponse(status) {
-  return `Host returned an unexpected response (${status}).`;
+  return t('err.unexpectedResponse', { status });
 }

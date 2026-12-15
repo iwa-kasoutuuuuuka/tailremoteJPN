@@ -122,7 +122,7 @@ enum class Key {
     TimeHourAgoFmt,
     TimeDayAgoFmt,
 
-    // English-only technical errors (non-English tables omit these and fall back to kEn)
+    // English-only technical errors (non-English tables omit these and fall back to kEn; kJa provides full Japanese)
     DirectStatusNoInterface,
     DevicesLoadFailed,
     ErrClipboardBusy,
@@ -136,6 +136,21 @@ enum class Key {
     VddFailedBodyFmt, // "Could not set up virtual display: {error}"
     AiDirectFailed,
     AiTailscaleFailed,
+    WinMinimize,
+    WinClose,
+    TailscaleInstallWin,
+    TailscaleConnect,
+    TailscaleReconnecting,
+    ErrUpdateHostCheckFailed,
+    ErrUpdateLostHost,
+    ErrUpdateFailed,
+    ErrUpdateIncomplete,
+    ErrUpdateTimedOut,
+    ErrUpdateNone,
+    InstWindowTitle,
+    InstErrAdminRequired,
+    InstErrCodeFmt, // "Setup operation failed (code {code})."
+    InstErrGeneric,
 
     Count
 };

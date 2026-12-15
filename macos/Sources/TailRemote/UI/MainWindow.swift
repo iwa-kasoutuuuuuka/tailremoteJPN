@@ -319,7 +319,7 @@ final class HubViewController: NSViewController {
             let showAI = !AITroubleshoot.isSimpleTailscalePrerequisite(error)
             emptyIconView.image = HubTheme.symbolImage("wifi.exclamationmark", size: 22, weight: .regular)
             emptyTitleLabel.stringValue = lang.t("devices.errorTitle")
-            emptySubtitleLabel.stringValue = showAI ? lang.t("ai.tailscaleFailed") : error
+            emptySubtitleLabel.stringValue = showAI ? lang.t("ai.tailscaleFailed") : lang.localizeTailscaleError(error)
             emptyAICopyButton.isHidden = !showAI
             if showAI {
                 configureAICopyButton(emptyAICopyButton, copied: state.aiCopiedTarget == .discovery, lang: lang)

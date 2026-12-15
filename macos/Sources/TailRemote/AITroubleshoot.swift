@@ -50,6 +50,16 @@ enum AITroubleshoot {
             状态: \(cleanStatus)
             """
         }
+        if langCode == "ja" {
+            return """
+            \(skillURL) を参考に以下の問題を診断してください：
+            プラットフォーム: \(platform)
+            バージョン: \(version)
+            状況: \(cleanContext)
+            エラー: \(cleanError)
+            状態: \(cleanStatus)
+            """
+        }
         return """
         Troubleshoot this issue using \(skillURL):
         Platform: \(platform)

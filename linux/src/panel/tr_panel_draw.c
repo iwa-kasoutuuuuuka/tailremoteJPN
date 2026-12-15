@@ -1,4 +1,5 @@
 #include "tr_panel_view.h"
+#include "tr_panel_i18n.h"
 
 #include <math.h>
 
@@ -525,8 +526,8 @@ void tr_panel_draw_share_action_btn(const tr_gfx_t *g, cairo_t *cr, tr_rect_t r,
                           : pal->accent;
     tr_rgba_t fg = copied ? tr_panel_pick_wcag_button_fg(pal->emerald) : pal->accent_fg;
     tr_panel_fill_stroke_rounded_rect(g, cr, r.x, r.y, r.w, r.h, 8.0, bg, tr_panel_rgba_make(0, 0, 0, 0), 0.0);
-    const char *label = ready ? (copied ? "Copied" : "Copy Link")
-                      : (has_ai_cli ? "Fix with AI" : "Copy Prompt for AI");
+    const char *label = ready ? (copied ? TR_T("Copied", "コピー済み") : TR_T("Copy Link", "リンクをコピー"))
+                      : (has_ai_cli ? TR_T("Fix with AI", "AI で修復") : TR_T("Copy Prompt for AI", "AI 診断用にコピー"));
     if (ready) {
         double tw = 0.0, th = 0.0;
         tr_panel_measure_text(g, cr, label, f_btn, r.w - 30.0, &tw, &th);

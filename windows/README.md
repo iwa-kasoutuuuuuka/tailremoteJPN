@@ -1,28 +1,28 @@
-# Windows host
+# Windows ホスト
 
-Install via the single-file `TailRemote-windows-x64-setup.exe` installer (or extract the portable `.zip` and run `TailRemote.exe` in the signed-in desktop session). Install Tailscale, connect it to the tailnet and enable HTTPS (or switch to LAN / VPN mode). The native Win32 panel uses the Windows system libraries. The tray menu opens the panel or quits the host. Use the HTTPS address shown in the panel on another tailnet device.
+単一ファイルインストーラー `TailRemote-windows-x64-setup.exe` からインストールします（またはポータブル `.zip` を展開し、サインイン済みのデスクトップセッションで `TailRemote.exe` を実行します）。Tailscale をインストールして tailnet に接続し、HTTPS 証明書を有効にしてください（または LAN / VPN モードへ切り替えてください）。ネイティブ Win32 パネルは Windows 標準ライブラリのみで動作し、トレイメニューからパネルの表示やホストの終了を行えます。別の tailnet デバイスのブラウザから、パネルに表示された HTTPS アドレスへアクセスしてください。
 
-## Command-line build
+## コマンドラインビルド
 
-Use PowerShell, CMake 3.24+, Visual Studio 2022 C++ Build Tools with the target architecture and a recent Windows 10/11 SDK. The IDE is optional. The build script verifies downloaded SDKs and headers and writes intermediate files under LocalAppData/TailRemoteBuild.
+PowerShell、CMake 3.24 以降、対象アーキテクチャの Visual Studio 2022 C++ Build Tools、および最新の Windows 10/11 SDK を使用します（IDE 本体は不要です）。ビルドスクリプトは必要な SDK・ヘッダーを検証し、中間ファイルを `LocalAppData/TailRemoteBuild` 配下に生成します。
 
 ```powershell
 .\windows\build.ps1 -Architecture x64
 ```
 
-No MSYS2, MinGW, or FFmpeg toolchain is required - hardware encoding uses native Windows Media Foundation directly with zero third-party DLLs, and media transport uses the in-tree C TailRTC core.
+MSYS2、MinGW、FFmpeg は一切不要です。ハードウェアエンコードにはネイティブの Windows Media Foundation を直接使用し（サードパーティ DLL ゼロ）、メディア転送には内蔵の C 言語製 `TailRTC` コアを使用します。
 
-The host advertises hardware H.265 (HEVC Main Level 5.2) alongside H.264 when a low-latency hardware HEVC encoder is verified at startup, and selects the requested or preferred codec at session startup. It samples encoders available on the capture adapter, tests other adapters when the local choices miss the frame deadline, and falls back to H.264 (with software Media Foundation as last resort) when hardware HEVC is unavailable. The browser can receive WASAPI loopback audio via TailOpus (in-tree RFC 6716 CELT encoder). Encoder availability depends on the GPU driver and installed media components. Windows N editions require the appropriate media components. Desktop Duplication provides the main capture path. The optional monitor/window capture fallback uses Windows Graphics Capture interop available from Windows 10 version 1903. In Display, choose a supported physical resolution or match the viewer's pixel dimensions. Windows keeps the current DPI scaling. Restore returns to the original mode, and closing the last viewer restores temporary changes after a three-second grace period. Virtual displays are supported via 1-click guided installation of the open-source Windows Virtual Display Driver (with Cloudflare R2 mirror and SHA-256 verification).
+起動時に低遅延ハードウェア HEVC エンコーダーの動作が確認できた場合、ホストは H.264 に加えてハードウェア H.265（HEVC Main Level 5.2）をアドバタイズし、セッション開始時に要求または優先されたコーデックを選択します。キャプチャアダプター上のエンコーダーを検証し、フレーム期限に間に合わない場合は他アダプターもテストします。ハードウェア HEVC が利用できない場合は H.264（最終手段としてソフトウェア Media Foundation）にフォールバックします。ブラウザは内蔵の `TailOpus`（RFC 6716 CELT エンコーダー）経由で WASAPI ループバック音声を受信できます。エンコーダーの利用可否は GPU ドライバーとインストール済みのメディアコンポーネントに依存します（Windows N エディションでは Media Feature Pack が必要です）。メインのキャプチャ経路には Desktop Duplication を使用し、オプションのフォールバックとして Windows 10 バージョン 1903 以降で利用可能な Windows Graphics Capture 相互運用を使用します。「ディスプレイ」メニューでは物理モニターの対応解像度を選択したり、ビューアー側のピクセル解像度に合わせたりできます（Windows の現在の DPI スケーリングは維持されます）。「元に戻す」で元の解像度に戻り、最後のビューアーが切断されると 3 秒の猶予後に一時的な解像度変更が自動復元されます。仮想ディスプレイは、オープンソースの Windows Virtual Display Driver をワンクリックのガイド付き導入（Cloudflare R2 ミラーと SHA-256 検証付き）でサポートしています。
 
-## Tests
+## テスト
 
-Pass `-UnitTests` (or `-Tests`) when building to compile the Windows CTest unit test suite, then run `ctest` from the build directory:
+ビルド時に `-UnitTests`（または `-Tests`）を指定すると Windows 向け CTest 単体テストスイートがビルドされます。ビルドディレクトリから `ctest` を実行してください：
 
 ```powershell
 .\windows\build.ps1 -Architecture x64 -UnitTests
 ctest --test-dir "$env:LOCALAPPDATA\TailRemoteBuild\build-x64" -C Release --output-on-failure
 ```
 
-Pass `-HttpTests` to build `tailremote-http-test.exe` for the raw TCP HTTP contract suite in `tests/windows/test_http_contract.py`.
+`-HttpTests` を指定すると、`tests/windows/test_http_contract.py` 向けの生 TCP HTTP 契約テスト用バイナリ `tailremote-http-test.exe` がビルドされます。
 
-To run the native Win32 panel UI smoke test in an interactive Windows session, run `tests/gui/windows_ui_smoke.ps1`.
+インタラクティブな Windows セッション上でネイティブ Win32 パネルの UI スモークテストを実行するには、`tests/gui/windows_ui_smoke.ps1` を実行してください。

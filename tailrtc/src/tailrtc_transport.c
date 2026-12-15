@@ -527,6 +527,8 @@ static void *io_thread_main(void *arg)
                                         rtc->last_consent_ms = tailrtc_now_ms();
                                         atomic_store_explicit(&rtc->ice_connected, 1, memory_order_release);
                                     }
+                                    /* Probe RTT immediately so initial BWE & pacing have a real RTT by DTLS completion. */
+                                    send_stun_check_to(rtc, &from, from_len);
                                 }
                             } else if (use_cand) {
                                 if (sockaddr_eq_storage(&from, &rtc->remote_addr)) {

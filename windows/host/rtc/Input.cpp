@@ -4,6 +4,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstring>
+#include <vector>
 #include "Json.h"
 
 namespace tv {
@@ -101,11 +102,13 @@ float readLEFloat(const uint8_t* p) {
     std::memcpy(&value, &bits, sizeof(value));
     return value;
 }
-LONG normCoord(double norm, LONG lo, LONG hi, int origin, int extent) {
+LONG normCoordCached(double norm, LONG lo, LONG hi, int origin, int extent) {
     const double pixel = lo + std::clamp(norm, 0., 1.) * (hi - lo - 1);
-    return LONG(std::clamp((pixel - GetSystemMetrics(origin)) * 65535. / std::max(1, GetSystemMetrics(extent) - 1), 0., 65535.));
+    return LONG(std::clamp((pixel - origin) * 65535. / std::max(1, extent - 1), 0., 65535.));
 }
 }
+LONG Input::normX(double norm) const { return normCoordCached(norm, bounds_.left, bounds_.right, vx_, vw_); }
+LONG Input::normY(double norm) const { return normCoordCached(norm, bounds_.top, bounds_.bottom, vy_, vh_); }
 void Input::sendInputs(UINT count, INPUT* events) {
     if (sink_) {
         sink_(sinkCtx_, count, events);
@@ -176,8 +179,8 @@ void Input::receiveBinary(const uint8_t* data, size_t len) {
             hasPointerSeq_ = true;
         }
         mouse(MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK,
-            normCoord(static_cast<double>(xRaw) / 65535.0, bounds_.left, bounds_.right, SM_XVIRTUALSCREEN, SM_CXVIRTUALSCREEN),
-            normCoord(static_cast<double>(yRaw) / 65535.0, bounds_.top, bounds_.bottom, SM_YVIRTUALSCREEN, SM_CYVIRTUALSCREEN));
+            normX(static_cast<double>(xRaw) / 65535.0),
+            normY(static_cast<double>(yRaw) / 65535.0));
         break;
     }
     case 0x02:   // mousedown: type(u8=2), mods(u8), button(u8), x(u16), y(u16), seq(u32)
@@ -194,10 +197,27 @@ void Input::receiveBinary(const uint8_t* data, size_t len) {
                 hasPointerSeq_ = true;
             }
         }
-        mouse(MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK,
-            normCoord(static_cast<double>(xRaw) / 65535.0, bounds_.left, bounds_.right, SM_XVIRTUALSCREEN, SM_CXVIRTUALSCREEN),
-            normCoord(static_cast<double>(yRaw) / 65535.0, bounds_.top, bounds_.bottom, SM_YVIRTUALSCREEN, SM_CYVIRTUALSCREEN));
-        mouseButton(button, tag == 0x02);
+        INPUT batch[2]{};
+        UINT count = 0;
+        batch[count].type = INPUT_MOUSE;
+        batch[count].mi = {normX(static_cast<double>(xRaw) / 65535.0),
+                           normY(static_cast<double>(yRaw) / 65535.0),
+                           0, MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK, 0, 0};
+        ++count;
+        const bool down = (tag == 0x02);
+        const uint8_t mask = static_cast<uint8_t>(1u << button);
+        if (down && !(buttons_ & mask)) {
+            buttons_ |= mask;
+            batch[count].type = INPUT_MOUSE;
+            batch[count].mi = {0, 0, buttonData[button], downFlags[button], 0, 0};
+            ++count;
+        } else if (!down && (buttons_ & mask)) {
+            buttons_ &= static_cast<uint8_t>(~mask);
+            batch[count].type = INPUT_MOUSE;
+            batch[count].mi = {0, 0, buttonData[button], upFlags[button], 0, 0};
+            ++count;
+        }
+        sendInputs(count, batch);
         break;
     }
     case 0x04: { // wheel: type(u8=4), mods(u8), flags(u8: bit0=pixel, bit1=hasCoords), x(u16), y(u16), dx(f32), dy(f32)
@@ -208,15 +228,28 @@ void Input::receiveBinary(const uint8_t* data, size_t len) {
         const float dxRaw = readLEFloat(data + 7);
         const float dyRaw = readLEFloat(data + 11);
         if (!std::isfinite(dxRaw) || !std::isfinite(dyRaw)) return;
+        INPUT batch[3]{};
+        UINT count = 0;
         if (flags & 0x02u) {
-            mouse(MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK,
-                normCoord(static_cast<double>(xRaw) / 65535.0, bounds_.left, bounds_.right, SM_XVIRTUALSCREEN, SM_CXVIRTUALSCREEN),
-                normCoord(static_cast<double>(yRaw) / 65535.0, bounds_.top, bounds_.bottom, SM_YVIRTUALSCREEN, SM_CYVIRTUALSCREEN));
+            batch[count].type = INPUT_MOUSE;
+            batch[count].mi = {normX(static_cast<double>(xRaw) / 65535.0),
+                               normY(static_cast<double>(yRaw) / 65535.0),
+                               0, MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK, 0, 0};
+            ++count;
         }
         const auto dy = LONG(std::clamp(-static_cast<double>(dyRaw), -2000., 2000.));
         const auto dx = LONG(std::clamp(static_cast<double>(dxRaw), -2000., 2000.));
-        if (dy) mouse(MOUSEEVENTF_WHEEL, 0, 0, dy);
-        if (dx) mouse(MOUSEEVENTF_HWHEEL, 0, 0, dx);
+        if (dy) {
+            batch[count].type = INPUT_MOUSE;
+            batch[count].mi = {0, 0, static_cast<DWORD>(dy), MOUSEEVENTF_WHEEL, 0, 0};
+            ++count;
+        }
+        if (dx) {
+            batch[count].type = INPUT_MOUSE;
+            batch[count].mi = {0, 0, static_cast<DWORD>(dx), MOUSEEVENTF_HWHEEL, 0, 0};
+            ++count;
+        }
+        if (count > 0) sendInputs(count, batch);
         break;
     }
     case 0x05:   // keydown: type(u8=5), mods(u8), repeat(u8), codeLen(u8), utf8(code)
@@ -248,13 +281,22 @@ void Input::receive(std::string_view message) {
     } else if (type == "text") {
         auto text = e.str("text");
         int size = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, text.data(), int(text.size()), nullptr, 0);
-        std::wstring chars(size, L'\0');
-        MultiByteToWideChar(CP_UTF8, 0, text.data(), int(text.size()), chars.data(), size);
-        for (auto c : chars) {
-            INPUT pair[2]{};
-            for (auto& event : pair) { event.type = INPUT_KEYBOARD; event.ki.wScan = c; event.ki.dwFlags = KEYEVENTF_UNICODE; }
-            pair[1].ki.dwFlags |= KEYEVENTF_KEYUP;
-            sendInputs(2, pair);
+        if (size > 0) {
+            std::wstring chars(size, L'\0');
+            MultiByteToWideChar(CP_UTF8, 0, text.data(), int(text.size()), chars.data(), size);
+            std::vector<INPUT> batch;
+            batch.reserve(chars.size() * 2);
+            for (auto c : chars) {
+                INPUT down{};
+                down.type = INPUT_KEYBOARD;
+                down.ki.wScan = c;
+                down.ki.dwFlags = KEYEVENTF_UNICODE;
+                INPUT up = down;
+                up.ki.dwFlags |= KEYEVENTF_KEYUP;
+                batch.push_back(down);
+                batch.push_back(up);
+            }
+            if (!batch.empty()) sendInputs(static_cast<UINT>(batch.size()), batch.data());
         }
     } else if (type == "pointer" || type == "wheel") {
         auto xv = e["x"], yv = e["y"];
@@ -275,13 +317,9 @@ void Input::receive(std::string_view message) {
                 }
             }
         }
-        auto coord = [&](JsonVal v, LONG lo, LONG hi, int origin, int extent) {
-            const double pixel = lo + std::clamp(v.num(), 0., 1.) * (hi - lo - 1);
-            return LONG(std::clamp((pixel - GetSystemMetrics(origin)) * 65535. / std::max(1, GetSystemMetrics(extent)-1), 0., 65535.));
-        };
         mouse(MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK,
-            coord(xv, bounds_.left, bounds_.right, SM_XVIRTUALSCREEN, SM_CXVIRTUALSCREEN),
-            coord(yv, bounds_.top, bounds_.bottom, SM_YVIRTUALSCREEN, SM_CYVIRTUALSCREEN));
+            normX(xv.num()),
+            normY(yv.num()));
         if (type == "wheel") {
             auto dy = LONG(std::clamp(-e.num("dy", 0.), -2000., 2000.));
             auto dx = LONG(std::clamp(e.num("dx", 0.), -2000., 2000.));

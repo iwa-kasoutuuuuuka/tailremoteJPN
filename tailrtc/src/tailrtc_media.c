@@ -511,17 +511,19 @@ int tailrtc_drain_tx_slab(tailrtc_t *rtc)
                 continue;
             }
 
-            /* Save unencrypted RTP packet in history ring for NACK/RTX */
-            uint16_t seq = (uint16_t)(((uint16_t)slot->data[2] << 8) | slot->data[3]);
-            tailrtc_rtp_hist_entry_t *hist = &rtc->rtp_history[seq & TAILRTC_HISTORY_MASK];
-            hist->seq = seq;
-            hist->hdr_len = hdr_len >= 12u ? hdr_len : 12u;
-            hist->payload_len = raw_len >= hist->hdr_len ? (uint16_t)(raw_len - hist->hdr_len) : 0u;
-            hist->twcc_offset = twcc_off;
-            hist->send_ms = tailrtc_now_ms();
-            hist->last_rtx_ms = 0;
-            memcpy(hist->data, slot->data, raw_len);
-            hist->valid = 1u;
+            /* Save unencrypted RTP packet in history ring for NACK/RTX (skip copy when RTX is not negotiated) */
+            if (rtc->offer.rtx_pt != 0u) {
+                uint16_t seq = (uint16_t)(((uint16_t)slot->data[2] << 8) | slot->data[3]);
+                tailrtc_rtp_hist_entry_t *hist = &rtc->rtp_history[seq & TAILRTC_HISTORY_MASK];
+                hist->seq = seq;
+                hist->hdr_len = hdr_len >= 12u ? hdr_len : 12u;
+                hist->payload_len = raw_len >= hist->hdr_len ? (uint16_t)(raw_len - hist->hdr_len) : 0u;
+                hist->twcc_offset = twcc_off;
+                hist->send_ms = tailrtc_now_ms();
+                hist->last_rtx_ms = 0;
+                memcpy(hist->data, slot->data, raw_len);
+                hist->valid = 1u;
+            }
 
             /* Stamp candidate wire-order TWCC sequence number before SRTP protect */
             int has_twcc = (twcc_off >= 16u && (size_t)twcc_off + 2u <= raw_len);

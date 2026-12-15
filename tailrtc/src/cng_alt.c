@@ -131,45 +131,39 @@ int mbedtls_aes_crypt_ctr(mbedtls_aes_context *ctx,
         length--;
     }
 
-    /* Encrypt up to 16 counter blocks (256 B) per BCryptEncrypt ECB call. */
-    unsigned char ks[256];
-    while (length >= 16u) {
-        size_t blocks = length >> 4;
-        if (blocks > sizeof(ks) / 16u) {
-            blocks = sizeof(ks) / 16u;
-        }
-        size_t bytes = blocks << 4;
-        for (size_t b = 0; b < blocks; b++) {
-            memcpy(ks + (b << 4), nonce_counter, 16u);
-            cng_ctr_inc(nonce_counter);
-        }
-        ULONG cb = 0;
-        NTSTATUS st = BCryptEncrypt(
-            (BCRYPT_KEY_HANDLE)ctx->key, ks, (ULONG)bytes,
-            NULL, NULL, 0, ks, (ULONG)bytes, &cb, 0);
-        if (!BCRYPT_SUCCESS(st) || cb != (ULONG)bytes) {
-            mbedtls_platform_zeroize(ks, sizeof(ks));
-            return MBEDTLS_ERR_AES_BAD_INPUT_DATA;
-        }
-        for (size_t i = 0; i < bytes; i++) {
-            output[i] = (unsigned char)(input[i] ^ ks[i]);
-        }
-        input += bytes;
-        output += bytes;
-        length -= bytes;
-    }
-    mbedtls_platform_zeroize(ks, sizeof(ks));
-
+    /* Encrypt up to 96 counter blocks (1536 B) per BCryptEncrypt ECB call,
+     * covering a full RTP packet (including any partial trailing block) in one syscall. */
     if (length > 0u) {
-        int rc = mbedtls_aes_crypt_ecb(ctx, MBEDTLS_AES_ENCRYPT, nonce_counter, stream_block);
-        if (rc != 0) {
-            return rc;
+        enum { k_batch_blocks = 96u, k_batch_bytes = k_batch_blocks * 16u };
+        unsigned char ks[k_batch_bytes];
+        while (length > 0u) {
+            size_t chunk_len = length < k_batch_bytes ? length : k_batch_bytes;
+            size_t blocks = (chunk_len + 15u) >> 4;
+            size_t ks_bytes = blocks << 4;
+            for (size_t b = 0; b < blocks; b++) {
+                memcpy(ks + (b << 4), nonce_counter, 16u);
+                cng_ctr_inc(nonce_counter);
+            }
+            ULONG cb = 0;
+            NTSTATUS st = BCryptEncrypt(
+                (BCRYPT_KEY_HANDLE)ctx->key, ks, (ULONG)ks_bytes,
+                NULL, NULL, 0, ks, (ULONG)ks_bytes, &cb, 0);
+            if (!BCRYPT_SUCCESS(st) || cb != (ULONG)ks_bytes) {
+                mbedtls_platform_zeroize(ks, sizeof(ks));
+                return MBEDTLS_ERR_AES_BAD_INPUT_DATA;
+            }
+            for (size_t i = 0; i < chunk_len; i++) {
+                output[i] = (unsigned char)(input[i] ^ ks[i]);
+            }
+            if (chunk_len < ks_bytes) {
+                memcpy(stream_block, ks + ks_bytes - 16u, 16u);
+                n = chunk_len & 0x0Fu;
+            }
+            input += chunk_len;
+            output += chunk_len;
+            length -= chunk_len;
         }
-        cng_ctr_inc(nonce_counter);
-        for (size_t i = 0; i < length; i++) {
-            output[i] = (unsigned char)(input[i] ^ stream_block[i]);
-        }
-        n = length;
+        mbedtls_platform_zeroize(ks, sizeof(ks));
     }
 
     *nc_off = n;

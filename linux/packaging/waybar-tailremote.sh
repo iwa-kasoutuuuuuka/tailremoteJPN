@@ -11,6 +11,10 @@
 set -euo pipefail
 
 API_URL="${TAILREMOTE_API_URL:-http://127.0.0.1:7443/api/status}"
+IS_JA=0
+case "${TAILREMOTE_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in
+    ja|ja_*|ja-*) IS_JA=1 ;;
+esac
 
 json_escape() {
     local s="$1"
@@ -23,7 +27,9 @@ json_escape() {
 }
 
 if ! payload="$(curl -fsS --max-time 1 "$API_URL" 2>/dev/null)"; then
-    printf '{"text":"","tooltip":"TailRemote offline","class":"offline","alt":"offline"}\n'
+    offline_tip="TailRemote offline"
+    (( IS_JA )) && offline_tip="TailRemote オフライン"
+    printf '{"text":"","tooltip":"%s","class":"offline","alt":"offline"}\n' "$offline_tip"
     exit 0
 fi
 
@@ -53,11 +59,19 @@ fi
 
 if (( connections > 0 )); then
     text="󰢹 ${connections}"
-    tooltip="${header} — ${connections} active viewer(s)"
+    if (( IS_JA )); then
+        tooltip="${header} — ${connections} 件のビューアーが接続中"
+    else
+        tooltip="${header} — ${connections} active viewer(s)"
+    fi
     cls="connected"
 else
     text="󰢹"
-    tooltip="${header} — ready"
+    if (( IS_JA )); then
+        tooltip="${header} — 準備完了"
+    else
+        tooltip="${header} — ready"
+    fi
     cls="idle"
 fi
 

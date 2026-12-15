@@ -128,8 +128,15 @@ static const wchar_t *skip_argv0(const wchar_t *cmd) {
     return cmd;
 }
 
-static void fail_msg(const wchar_t *msg, int silent) {
-    if (!silent) MessageBoxW(NULL, msg, L"TailRemote Setup", MB_OK | MB_ICONERROR);
+static int is_ja_ui(void) {
+    return PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_JAPANESE;
+}
+
+static void fail_msg(const wchar_t *en, const wchar_t *ja, int silent) {
+    if (!silent) {
+        int jp = is_ja_ui();
+        MessageBoxW(NULL, jp ? ja : en, jp ? L"TailRemote セットアップ" : L"TailRemote Setup", MB_OK | MB_ICONERROR);
+    }
 }
 
 static void ensure_dirs(wchar_t *path) {
@@ -464,26 +471,30 @@ void WINAPI wWinMainCRTStartup(void) {
     static wchar_t selfSetupExe[MAX_PATH];
     DWORD selfLen = GetModuleFileNameW(NULL, selfSetupExe, MAX_PATH);
     if (selfLen == 0 || selfLen >= MAX_PATH) {
-        fail_msg(L"Could not resolve installer executable path.", silent);
+        fail_msg(L"Could not resolve installer executable path.",
+                 L"インストーラーの実行ファイルパスを取得できませんでした。", silent);
         ExitProcess(1);
     }
 
     HRSRC res = FindResourceW(NULL, MAKEINTRESOURCEW(PAYLOAD_RES_ID), RT_RCDATA);
     if (!res) {
-        fail_msg(L"Installer payload missing (build via windows/release.ps1).", silent);
+        fail_msg(L"Installer payload missing (build via windows/release.ps1).",
+                 L"インストーラーのペイロードが見つかりません（windows/release.ps1 でビルドしてください）。", silent);
         ExitProcess(1);
     }
     HGLOBAL loaded = LoadResource(NULL, res);
     DWORD resSize = SizeofResource(NULL, res);
     const void *resData = loaded ? LockResource(loaded) : NULL;
     if (!resData || resSize == 0) {
-        fail_msg(L"Could not load embedded installer payload.", silent);
+        fail_msg(L"Could not load embedded installer payload.",
+                 L"埋め込みインストーラーペイロードを読み込めませんでした。", silent);
         ExitProcess(1);
     }
 
     TrLzmaHeader hdr;
     if (!TrLzmaParseHeader((const uint8_t *)resData, resSize, &hdr)) {
-        fail_msg(L"Corrupted installer payload.", silent);
+        fail_msg(L"Corrupted installer payload.",
+                 L"インストーラーのペイロードが破損しています。", silent);
         ExitProcess(1);
     }
     SIZE_T tarSize = (SIZE_T)hdr.uncompressedSize;
@@ -492,14 +503,16 @@ void WINAPI wWinMainCRTStartup(void) {
     if (!tarBuf || !probsBuf) {
         if (tarBuf) VirtualFree(tarBuf, 0, MEM_RELEASE);
         if (probsBuf) VirtualFree(probsBuf, 0, MEM_RELEASE);
-        fail_msg(L"Out of memory while extracting installer.", silent);
+        fail_msg(L"Out of memory while extracting installer.",
+                 L"インストーラーの展開中にメモリが不足しました。", silent);
         ExitProcess(1);
     }
     int dOk = TrLzmaBcjDecode((const uint8_t *)resData, resSize, tarBuf, tarSize, probsBuf, hdr.probsBytes);
     VirtualFree(probsBuf, 0, MEM_RELEASE);
     if (!dOk) {
         VirtualFree(tarBuf, 0, MEM_RELEASE);
-        fail_msg(L"Failed to decompress installer payload.", silent);
+        fail_msg(L"Failed to decompress installer payload.",
+                 L"インストーラーペイロードの解凍に失敗しました。", silent);
         ExitProcess(1);
     }
     SIZE_T actualSize = tarSize;
@@ -508,7 +521,8 @@ void WINAPI wWinMainCRTStartup(void) {
     DWORD tmpLen = GetTempPathW(MAX_PATH, tmpBase);
     if (tmpLen == 0 || tmpLen >= MAX_PATH - 64) {
         VirtualFree(tarBuf, 0, MEM_RELEASE);
-        fail_msg(L"Could not locate temporary directory.", silent);
+        fail_msg(L"Could not locate temporary directory.",
+                 L"一時フォルダの場所を取得できませんでした。", silent);
         ExitProcess(1);
     }
 
@@ -532,7 +546,8 @@ void WINAPI wWinMainCRTStartup(void) {
     }
     if (!createdDir) {
         VirtualFree(tarBuf, 0, MEM_RELEASE);
-        fail_msg(L"Could not create temporary staging directory.", silent);
+        fail_msg(L"Could not create temporary staging directory.",
+                 L"一時展開フォルダを作成できませんでした。", silent);
         ExitProcess(1);
     }
 
@@ -540,7 +555,8 @@ void WINAPI wWinMainCRTStartup(void) {
     VirtualFree(tarBuf, 0, MEM_RELEASE);
     if (!ok) {
         remove_tree(stageDir);
-        fail_msg(L"Failed to extract installer files.", silent);
+        fail_msg(L"Failed to extract installer files.",
+                 L"インストーラーファイルの展開に失敗しました。", silent);
         ExitProcess(1);
     }
 
@@ -569,7 +585,8 @@ void WINAPI wWinMainCRTStartup(void) {
     wchar_t *childCmd = (wchar_t *)HeapAlloc(heap, HEAP_ZERO_MEMORY, cmdCap * sizeof(wchar_t));
     if (!childCmd) {
         remove_tree(stageDir);
-        fail_msg(L"Out of memory launching installer.", silent);
+        fail_msg(L"Out of memory launching installer.",
+                 L"インストーラーの起動中にメモリが不足しました。", silent);
         ExitProcess(1);
     }
 
@@ -584,7 +601,8 @@ void WINAPI wWinMainCRTStartup(void) {
 
     DWORD exitCode = 1;
     if (!cmdOk) {
-        fail_msg(L"Installer command line is too long.", silent);
+        fail_msg(L"Installer command line is too long.",
+                 L"インストーラーのコマンドラインが長すぎます。", silent);
     } else {
         STARTUPINFOW si;
         PROCESS_INFORMATION pi;
@@ -597,7 +615,8 @@ void WINAPI wWinMainCRTStartup(void) {
             CloseHandle(pi.hThread);
             CloseHandle(pi.hProcess);
         } else {
-            fail_msg(L"Could not launch TailRemote installer.", silent);
+            fail_msg(L"Could not launch TailRemote installer.",
+                     L"TailRemote インストーラーを起動できませんでした。", silent);
         }
     }
 

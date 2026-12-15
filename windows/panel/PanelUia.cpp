@@ -57,8 +57,8 @@ std::wstring nameFor(int id) {
     switch (id) {
     case TabTailscale: return L"Tailscale";
     case TabDirect:    return L"LAN / VPN";
-    case WinMinBtn:    return L"Minimize";
-    case WinCloseBtn:  return L"Close";
+    case WinMinBtn:    return T(tv::i18n::Key::WinMinimize);
+    case WinCloseBtn:  return T(tv::i18n::Key::WinClose);
     case DirToggle:    return T(tv::i18n::Key::DirectCardTitle);
     case DirResetBtn:  return T(tv::i18n::Key::DirectRotateTooltip);
     default: break;

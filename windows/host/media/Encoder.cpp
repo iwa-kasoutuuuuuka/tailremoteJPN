@@ -254,10 +254,11 @@ bool Encoder::open(ID3D11Device* device, const std::string& backend, int w, int 
         setU32(codecApi_.Get(), CODECAPI_AVEncCommonBufferSize, static_cast<UINT32>(std::max(1, bitrate / 2)));
     }
     applyBitrate(targetBitrate_);
+    const UINT32 gopSize = static_cast<UINT32>(std::min(7200, fps_ * 240));
     setBool(codecApi_.Get(), CODECAPI_AVLowLatencyMode, true);
     setU32(codecApi_.Get(), CODECAPI_AVEncMPVDefaultBPictureCount, 0);
-    setU32(codecApi_.Get(), CODECAPI_AVEncMPVGOPSize, static_cast<UINT32>(hevc ? std::min(7200, fps_ * 240) : fps_ * 4));
-    setU32(codecApi_.Get(), CODECAPI_AVEncCommonQualityVsSpeed, 50);
+    setU32(codecApi_.Get(), CODECAPI_AVEncMPVGOPSize, gopSize);
+    setU32(codecApi_.Get(), CODECAPI_AVEncCommonQualityVsSpeed, 33);
 
     ComPtr<IMFMediaType> outType;
     if (!requireHr(MFCreateMediaType(&outType), "Create output media type", err) ||
@@ -321,6 +322,9 @@ bool Encoder::open(ID3D11Device* device, const std::string& backend, int w, int 
         setU32(codecApi_.Get(), CODECAPI_AVEncCommonBufferSize, static_cast<UINT32>(std::max(1, bitrate / 2)));
     }
     setBool(codecApi_.Get(), CODECAPI_AVLowLatencyMode, true);
+    setU32(codecApi_.Get(), CODECAPI_AVEncMPVDefaultBPictureCount, 0);
+    setU32(codecApi_.Get(), CODECAPI_AVEncMPVGOPSize, gopSize);
+    setU32(codecApi_.Get(), CODECAPI_AVEncCommonQualityVsSpeed, 33);
     applyBitrate(targetBitrate_);
 
     MFT_OUTPUT_STREAM_INFO streamInfo{};
@@ -350,13 +354,19 @@ void Encoder::setBitrate(int bitrate) {
 bool Encoder::drainOutput(const Packet& callback, std::string* err) {
     MFT_OUTPUT_DATA_BUFFER outBuf{};
     outBuf.dwStreamID = outStreamId_;
-    ComPtr<IMFSample> allocSample;
     if (!providesSamples_) {
-        if (!requireHr(MFCreateSample(&allocSample), "Create output sample", err)) return false;
-        ComPtr<IMFMediaBuffer> buf;
-        if (!requireHr(MFCreateMemoryBuffer(outBufferSize_, &buf), "Create output buffer", err)) return false;
-        if (!requireHr(allocSample->AddBuffer(buf.Get()), "Add output buffer", err)) return false;
-        outBuf.pSample = allocSample.Get();
+        DWORD curMax = 0;
+        if (!reusableOutSample_ || !reusableOutBuffer_ ||
+            FAILED(reusableOutBuffer_->GetMaxLength(&curMax)) || curMax < outBufferSize_) {
+            reusableOutSample_.Reset();
+            reusableOutBuffer_.Reset();
+            if (!requireHr(MFCreateSample(&reusableOutSample_), "Create output sample", err)) return false;
+            if (!requireHr(MFCreateMemoryBuffer(outBufferSize_, &reusableOutBuffer_), "Create output buffer", err)) return false;
+            if (!requireHr(reusableOutSample_->AddBuffer(reusableOutBuffer_.Get()), "Add output buffer", err)) return false;
+        } else {
+            reusableOutBuffer_->SetCurrentLength(0);
+        }
+        outBuf.pSample = reusableOutSample_.Get();
     }
 
     DWORD status = 0;

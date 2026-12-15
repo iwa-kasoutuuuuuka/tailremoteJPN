@@ -301,7 +301,17 @@ void pickInstallFolder() {
                     chosen = tv::fs::join(chosen, L"TailRemote");
                 std::wstring err;
                 if (!isSafeInstallDir(chosen, err)) {
-                    MessageBoxW(gWnd, err.c_str(), L"TailRemote Setup", MB_OK | MB_ICONWARNING);
+                    if (gLang == "ja") {
+                        if (err == L"Please choose a valid absolute install folder.")
+                            err = L"有効な絶対パスのインストールフォルダを選択してください。";
+                        else if (err == L"Cannot install directly into a drive root.")
+                            err = L"ドライブのルート直下にはインストールできません。";
+                        else if (err == L"Selected path is not a folder.")
+                            err = L"選択されたパスはフォルダではありません。";
+                        else if (err == L"Selected folder is not empty. Choose an empty folder or the existing TailRemote folder.")
+                            err = L"選択されたフォルダは空ではありません。空のフォルダか既存の TailRemote フォルダを選択してください。";
+                    }
+                    MessageBoxW(gWnd, err.c_str(), T(i18n::Key::InstWindowTitle).c_str(), MB_OK | MB_ICONWARNING);
                     return;
                 }
                 gInstallDir = chosen;
@@ -385,14 +395,14 @@ void startWork() {
             sei.nShow = SW_HIDE;
             if (!ShellExecuteExW(&sei)) {
                 DWORD code = GetLastError();
-                err = (code == ERROR_CANCELLED) ? L"CANCELLED" : L"Administrator approval required.";
+                err = (code == ERROR_CANCELLED) ? L"CANCELLED" : T(i18n::Key::InstErrAdminRequired);
             } else if (sei.hProcess) {
                 WaitForSingleObject(sei.hProcess, 120000);
                 DWORD code = 1;
                 GetExitCodeProcess(sei.hProcess, &code);
                 CloseHandle(sei.hProcess);
                 ok = (code == 0);
-                if (!ok) err = L"Setup operation failed (code " + std::to_wstring(code) + L").";
+                if (!ok) err = i18n::format(T(i18n::Key::InstErrCodeFmt), L"{code}", std::to_wstring(code));
             }
         }
         auto *errPtr = err.empty() ? nullptr : new std::wstring(err);
@@ -615,7 +625,7 @@ LRESULT CALLBACK wndProc(HWND w, UINT msg, WPARAM a, LPARAM b) {
             gState = State::Ready;
         } else {
             gState = State::Error;
-            gErrorMsg = err ? *err : L"Operation failed.";
+            gErrorMsg = err ? *err : T(i18n::Key::InstErrGeneric);
         }
         layoutControls();
         return 0;
@@ -644,6 +654,7 @@ LRESULT CALLBACK wndProc(HWND w, UINT msg, WPARAM a, LPARAM b) {
             DestroyMenu(menu);
             if (cmd > 100 && size_t(cmd - 101) < codes.size()) {
                 gLang = codes[size_t(cmd - 101)];
+                SetWindowTextW(w, T(i18n::Key::InstWindowTitle).c_str());
                 layoutControls();
             }
             return 0;
@@ -816,7 +827,8 @@ int installer::runInstaller(HINSTANCE instance, int show) {
     int x = work.left + (work.right - work.left - w) / 2;
     int y = work.top + (work.bottom - work.top - h) / 2;
 
-    HWND hwnd = CreateWindowExW(0, kClassName, L"TailRemote Setup", WS_POPUP | WS_VISIBLE | WS_CLIPCHILDREN,
+    std::wstring winTitle = T(i18n::Key::InstWindowTitle);
+    HWND hwnd = CreateWindowExW(0, kClassName, winTitle.c_str(), WS_POPUP | WS_VISIBLE | WS_CLIPCHILDREN,
                                 x, y, w, h, nullptr, nullptr, instance, nullptr);
     if (!hwnd) { CoUninitialize(); return 1; }
     ShowWindow(hwnd, show);

@@ -101,7 +101,7 @@ https://tailremote.com/SKILL.md を読んで、このマシンに TailRemote を
 
 - **独自の純 C WebRTC エンジン（`TailRTC`）** - 巨大な Google `libwebrtc` を小型の C11 スタック（[`tailrtc/`](../../tailrtc/README.md)）で置き換え、ハードウェア HEVC/H.264（`VideoToolbox`、NVENC、AMF、QuickSync、VA-API）、Opus 音声（macOS は Apple `AudioToolbox`、Windows・Linux は内蔵 `TailOpus`）、輻輳制御、データチャネルをサポート。署名済み macOS `.dmg` を **`0.52 MB`** に抑えます。
 - **フレームワーク非依存のネイティブホスト** - OS API に直接記述：macOS は純 AppKit + `Network.framework`、Windows は純 Win32/Direct2D + Winsock2（`0.49 MB` インストーラ）、Omarchy（`Arch Linux · Hyprland`、`~293 KB` `.pkg.tar.zst` パッケージ）は純 C11 ネイティブ Wayland Hub UI、PipeWire 音声、Wayland 入力・クリップボード、自動ディスプレイ復帰＆スリープ抑止、Wake-on-LAN を実装。WebView・FFmpeg・外部 DLL は一切不要です。
-- **デスクトップとタッチの両方に最適化** - macOS・Windows ではフレームレスな独立アプリウィンドウ、Omarchy ではネイティブ Wayland Hub UI で動作。スマートフォン・タブレットでは滑らかなローカルカーソル、片手でホールド＆スライドドラッグできるフローティングタッチ操作、OS 連動修飾キー（`⌘ ⌃ ⌥ ⇧` / `Ctrl Win Alt`）、**`Maxxing`** / **`Data Saver`** ストリームモード、3 ゾーンのドラッグ＆ドロップ転送（**ダウンロード**、**デスクトップ**、**クリップボード**）を提供します。
+- **デスクトップとタッチの両方に最適化** - macOS・Windows ではフレームレスな独立アプリウィンドウ、Omarchy ではネイティブ Wayland Hub UI で動作。スマートフォン・タブレットでは滑らかなローカルカーソル、片手でホールド＆スライドドラッグできるフローティングタッチ操作、OS 連動修飾キー（`⌘ ⌃ ⌥ ⇧` / `Ctrl Win Alt`）、**`最高画質`** / **`省データ`** ストリームモード、3 ゾーンのドラッグ＆ドロップ転送（**ダウンロード**、**デスクトップ**、**クリップボード**）を提供します。
 - **仮想ディスプレイとリモートロック解除** - ヘッドレス Mac でネイティブ HiDPI Retina 仮想ディスプレイを生成し、Windows では SHA-256 検証付きでオープンソース VDD を 1 クリック導入、Omarchy では Hyprland ヘッドレス仮想ディスプレイ（`--headless`）に対応。ロック画面・UAC 入力はローカル専用の極小 `SMAppService` LaunchDaemon / Windows サービスで安全に処理します。
 
 <br />

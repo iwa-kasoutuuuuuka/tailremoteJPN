@@ -54,6 +54,8 @@ private:
     ComPtr<ID3D11DeviceContext> context_;
     ComPtr<ID3D11DeviceContext> captureContext_;
     ComPtr<ID3D11Texture2D> staging_;
+    ComPtr<IMFSample> reusableOutSample_;
+    ComPtr<IMFMediaBuffer> reusableOutBuffer_;
     std::vector<ComPtr<ID3D11Texture2D>> pool_;
     size_t poolIndex_ = 0;
     struct PtsEntry {

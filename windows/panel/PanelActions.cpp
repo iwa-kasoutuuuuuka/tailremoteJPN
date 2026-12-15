@@ -210,6 +210,13 @@ void copyAiPrompt(const std::wstring &context, const std::wstring &rawError, con
                  L"场景: " + cleanCtx + L"\r\n"
                  L"错误: " + cleanErr + L"\r\n"
                  L"状态: " + cleanStatus;
+    } else if (appliedLanguage == "ja") {
+        prompt = L"https://tailremote.com/SKILL.md を参考に以下の問題を診断してください：\r\n"
+                 L"プラットフォーム: Windows\r\n"
+                 L"バージョン: " + ver + L"\r\n"
+                 L"状況: " + cleanCtx + L"\r\n"
+                 L"エラー: " + cleanErr + L"\r\n"
+                 L"状態: " + cleanStatus;
     } else {
         prompt = L"Troubleshoot this issue using https://tailremote.com/SKILL.md:\r\n"
                  L"Platform: Windows\r\n"

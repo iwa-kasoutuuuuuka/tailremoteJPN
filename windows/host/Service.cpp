@@ -448,18 +448,23 @@ int installService() {
     ScHandle scm{OpenSCManagerW(nullptr, nullptr, SC_MANAGER_CONNECT | SC_MANAGER_CREATE_SERVICE)};
     if (!scm) return 1;
     std::wstring binPath = L"\"" + fs::join(executableDirectory(), L"TailRemote.exe") + L"\" --service";
+    const bool isJa = (PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_JAPANESE);
+    const wchar_t *display = isJa ? L"TailRemote リモートロック解除サービス" : kServiceDisplay;
+    const wchar_t *descText = isJa
+        ? L"TailRemote が Windows のロック画面および UAC 画面を配信・ロック解除できるようにします。"
+        : kServiceDesc;
     ScHandle svc{OpenServiceW(scm, kServiceName, SERVICE_ALL_ACCESS)};
     if (!svc) {
         svc.h = CreateServiceW(
-            scm, kServiceName, kServiceDisplay, SERVICE_ALL_ACCESS,
+            scm, kServiceName, display, SERVICE_ALL_ACCESS,
             SERVICE_WIN32_OWN_PROCESS, SERVICE_AUTO_START, SERVICE_ERROR_NORMAL,
             binPath.c_str(), nullptr, nullptr, kServiceDeps, nullptr, nullptr);
         if (!svc) return 2;
     } else {
         ChangeServiceConfigW(svc, SERVICE_WIN32_OWN_PROCESS, SERVICE_AUTO_START, SERVICE_ERROR_NORMAL,
-                             binPath.c_str(), nullptr, nullptr, kServiceDeps, nullptr, nullptr, kServiceDisplay);
+                             binPath.c_str(), nullptr, nullptr, kServiceDeps, nullptr, nullptr, display);
     }
-    SERVICE_DESCRIPTIONW desc{const_cast<LPWSTR>(kServiceDesc)};
+    SERVICE_DESCRIPTIONW desc{const_cast<LPWSTR>(descText)};
     ChangeServiceConfig2W(svc, SERVICE_CONFIG_DESCRIPTION, &desc);
 
     SERVICE_STATUS_PROCESS ssp{};

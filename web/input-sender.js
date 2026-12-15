@@ -42,6 +42,7 @@ export function inputSender(channel, mouseChannel) {
   let settleSchedule = null;
   const MOVE_BASE_INTERVAL_MS = 1.95;
   const MOVE_MAX_INTERVAL_MS = 8.0;
+  const DRAG_CLEAN_STORM_INTERVAL_MS = 8.0;
   const DRAG_STORM_INTERVAL_MS = 14.0;
   const DRAG_MAX_INTERVAL_MS = 32.0;
   const JUMP_BYPASS_U16 = 1000;
@@ -219,9 +220,6 @@ export function inputSender(channel, mouseChannel) {
   if (mouseChannel) mouseChannel.bufferedAmountLowThreshold = 0;
   function canSendMove(target) {
     if (target.readyState !== 'open') return false;
-    if (target === mouseChannel) {
-      return (target.bufferedAmount || 0) === 0 && (channel.bufferedAmount || 0) === 0;
-    }
     return (target.bufferedAmount || 0) === 0;
   }
   function moveIntervalMs(isReliable) {
@@ -230,7 +228,8 @@ export function inputSender(channel, mouseChannel) {
       const bp = drain <= 0.6 ? MOVE_BASE_INTERVAL_MS : Math.min(DRAG_MAX_INTERVAL_MS, Math.max(MOVE_BASE_INTERVAL_MS, drain * 5.0));
       if (dragArrivalEmaMs >= 5.5) return bp;
       const stormT = Math.min(1, (5.5 - dragArrivalEmaMs) / 1.5);
-      const storm = MOVE_BASE_INTERVAL_MS + stormT * (DRAG_STORM_INTERVAL_MS - MOVE_BASE_INTERVAL_MS);
+      const stormCap = drain <= 0.6 ? DRAG_CLEAN_STORM_INTERVAL_MS : DRAG_STORM_INTERVAL_MS;
+      const storm = MOVE_BASE_INTERVAL_MS + stormT * (stormCap - MOVE_BASE_INTERVAL_MS);
       return Math.max(bp, storm);
     }
     if (drainEmaMs <= 0.6) return MOVE_BASE_INTERVAL_MS;

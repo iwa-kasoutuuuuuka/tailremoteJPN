@@ -1,4 +1,5 @@
 #include "tr_panel_view.h"
+#include "tr_panel_i18n.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -8,13 +9,15 @@
 static const char *friendly_ts_subtitle(const tr_panel_state_t *st) {
     const char *e = st->network_error;
     if (e[0]) {
-        if (strstr(e, "NeedsLogin") || strstr(e, "login")) return "Tailscale needs sign-in";
-        if (strstr(e, "not found")) return "Tailscale isn't installed";
+        if (strstr(e, "NeedsLogin") || strstr(e, "login")) return TR_T("Tailscale needs sign-in", "Tailscale へのサインインが必要です");
+        if (strstr(e, "not found")) return TR_T("Tailscale isn't installed", "Tailscale がインストールされていません");
         if (strstr(e, "not running") || strstr(e, "stopped") || strstr(e, "Stopped"))
-            return "Tailscale isn't running";
-        return "Tailscale needs attention";
+            return TR_T("Tailscale isn't running", "Tailscale が起動していません");
+        return TR_T("Tailscale needs attention", "Tailscale の設定確認が必要です");
     }
-    return st->url[0] ? "Scan QR or copy link to connect" : "Tailscale isn't connected";
+    return st->url[0]
+        ? TR_T("Scan QR or copy link to connect", "QR をスキャンするかリンクをコピー")
+        : TR_T("Tailscale isn't connected", "Tailscale に接続されていません");
 }
 
 void tr_panel_render(const tr_gfx_t *g, cairo_t *cr, int scale,
@@ -53,13 +56,13 @@ void tr_panel_render(const tr_gfx_t *g, cairo_t *cr, int scale,
 
     char status_txt[48];
     if (!online) {
-        snprintf(status_txt, sizeof(status_txt), "Offline");
+        snprintf(status_txt, sizeof(status_txt), "%s", TR_T("Offline", "オフライン"));
     } else if (!has_display) {
-        snprintf(status_txt, sizeof(status_txt), "No Display");
+        snprintf(status_txt, sizeof(status_txt), "%s", TR_T("No Display", "画面なし"));
     } else if (st->active_sessions > 0) {
-        snprintf(status_txt, sizeof(status_txt), "%d connected", st->active_sessions);
+        snprintf(status_txt, sizeof(status_txt), TR_T("%d connected", "%d 件接続中"), st->active_sessions);
     } else {
-        snprintf(status_txt, sizeof(status_txt), "Ready");
+        snprintf(status_txt, sizeof(status_txt), "%s", TR_T("Ready", "準備完了"));
     }
 
     double st_tw = 0.0, st_th = 0.0;
@@ -137,7 +140,7 @@ void tr_panel_render(const tr_gfx_t *g, cairo_t *cr, int scale,
     }
 
     /* 3. Share section header */
-    tr_panel_draw_text_box(g, cr, "Share This Device", (double)TR_OUTER_MARGIN + 2.0, l->share_title_y,
+    tr_panel_draw_text_box(g, cr, TR_T("Share This Device", "このデバイスを共有"), (double)TR_OUTER_MARGIN + 2.0, l->share_title_y,
                            220.0, 20.0, &f_section, pal->fg_secondary);
 
     /* 4. Share Card */
@@ -185,8 +188,9 @@ void tr_panel_render(const tr_gfx_t *g, cairo_t *cr, int scale,
 
         double text_x = badge_x + 52.0;
         double title_tw = 0.0, title_th = 0.0;
-        tr_panel_measure_text(g, cr, "Direct Network", &f_host, 180.0, &title_tw, &title_th);
-        tr_panel_draw_text_box(g, cr, "Direct Network", text_x, l->share_card.y + 15.0,
+        const char *direct_title = TR_T("Direct Network", "ダイレクト接続");
+        tr_panel_measure_text(g, cr, direct_title, &f_host, 180.0, &title_tw, &title_th);
+        tr_panel_draw_text_box(g, cr, direct_title, text_x, l->share_card.y + 15.0,
                                title_tw + 4.0, 22.0, &f_host, pal->fg);
 
         {
@@ -222,10 +226,10 @@ void tr_panel_render(const tr_gfx_t *g, cairo_t *cr, int scale,
             tr_panel_draw_text_box(g, cr, port_txt, px, py, pw, 20.0, &f_port, pfg);
         }
 
-        const char *dsub = st->direct_error[0] ? "Direct Network needs attention"
+        const char *dsub = st->direct_error[0] ? TR_T("Direct Network needs attention", "ダイレクト接続の確認が必要です")
             : st->direct_enabled
-            ? "Accessible on your local network or VPN"
-            : "Share over LAN or VPN without Tailscale";
+            ? TR_T("Accessible on your local network or VPN", "ローカルネットワークまたは VPN から接続可能")
+            : TR_T("Share over LAN or VPN without Tailscale", "Tailscale なしで LAN / VPN 経由で共有");
         double sub_w = l->direct_toggle.x - text_x - 12.0;
         tr_panel_draw_text_box(g, cr, dsub, text_x, l->share_card.y + 37.0,
                                sub_w, 18.0, &f_hint, st->direct_error[0] ? pal->warning : pal->fg_secondary);
@@ -254,7 +258,7 @@ void tr_panel_render(const tr_gfx_t *g, cairo_t *cr, int scale,
                                                     l->direct_addr.y + l->direct_addr.h * 0.5, pal->fg_secondary);
                 }
             } else {
-                tr_panel_draw_text_box(g, cr, "No local network interface found",
+                tr_panel_draw_text_box(g, cr, TR_T("No local network interface found", "ローカルネットワークが見つかりません"),
                                        l->direct_addr.x, l->direct_addr.y,
                                        l->direct_addr.w, l->direct_addr.h, &f_hint, pal->fg_muted);
             }
@@ -286,7 +290,7 @@ void tr_panel_render(const tr_gfx_t *g, cairo_t *cr, int scale,
     }
 
     /* 5. My Devices section header */
-    tr_panel_draw_text_box(g, cr, "My Devices", (double)TR_OUTER_MARGIN + 2.0, l->peers_title_y,
+    tr_panel_draw_text_box(g, cr, TR_T("My Devices", "マイデバイス"), (double)TR_OUTER_MARGIN + 2.0, l->peers_title_y,
                            180.0, 20.0, &f_section, pal->fg_secondary);
 
     /* 6. Peers Card */
@@ -302,7 +306,9 @@ void tr_panel_render(const tr_gfx_t *g, cairo_t *cr, int scale,
         tr_text_style_t f_empty = f_hint;
         f_empty.align = TR_PANGO_ALIGN_CENTER;
         tr_panel_draw_text_box(g, cr,
-                               st->peers_scanning ? "Scanning devices..." : "No TailRemote devices found",
+                               st->peers_scanning
+                                   ? TR_T("Scanning devices...", "デバイスを検索中…")
+                                   : TR_T("No TailRemote devices found", "他の TailRemote デバイスが見つかりません"),
                                l->peers_card.x + 16.0, l->peers_card.y + l->peers_card.h * 0.5 - 12.0,
                                l->peers_card.w - 32.0, 24.0, &f_empty, pal->fg_muted);
     } else {
@@ -355,14 +361,14 @@ void tr_panel_render(const tr_gfx_t *g, cairo_t *cr, int scale,
 
             if (peer_copied) {
                 tr_panel_draw_dot_label(g, cr, text_x, row.y + 29.0, text_w,
-                                        pal->emerald, pal->emerald_fg, "Copied", &f_sub);
+                                        pal->emerald, pal->emerald_fg, TR_T("Copied", "コピー済み"), &f_sub);
             } else if (has_wake_fb) {
                 tr_rgba_t fb_col = peer->wake_feedback_is_err ? pal->warning : pal->emerald_fg;
                 tr_panel_draw_dot_label(g, cr, text_x, row.y + 29.0, text_w,
                                         fb_col, fb_col, peer->wake_feedback, &f_sub);
             } else if (peer->incoming) {
                 tr_panel_draw_dot_label(g, cr, text_x, row.y + 29.0, text_w,
-                                        pal->accent, pal->accent_icon, "Controlling this PC", &f_sub);
+                                        pal->accent, pal->accent_icon, TR_T("Controlling this PC", "この PC を操作中"), &f_sub);
             } else if (peer->online) {
                 int bars = 3;
                 if (peer->latency_ms >= 0) {
@@ -382,7 +388,7 @@ void tr_panel_render(const tr_gfx_t *g, cairo_t *cr, int scale,
                 } else if (peer->is_relayed && peer->relay[0]) {
                     snprintf(sub, sizeof(sub), "DERP (%s)", peer->relay);
                 } else {
-                    snprintf(sub, sizeof(sub), "Online");
+                    snprintf(sub, sizeof(sub), "%s", TR_T("Online", "オンライン"));
                 }
                 double sub_x = text_x + 15.0;
                 double sub_avail = text_w - 15.0;
@@ -403,16 +409,16 @@ void tr_panel_render(const tr_gfx_t *g, cairo_t *cr, int scale,
                     int64_t now_sec = (int64_t)time(NULL);
                     int64_t elapsed = now_sec > peer->last_seen_epoch ? (now_sec - peer->last_seen_epoch) : 0;
                     if (elapsed < 60) {
-                        snprintf(off_sub, sizeof(off_sub), "Offline · just now");
+                        snprintf(off_sub, sizeof(off_sub), "%s", TR_T("Offline · just now", "オフライン · たった今"));
                     } else if (elapsed < 3600) {
-                        snprintf(off_sub, sizeof(off_sub), "Offline · %lldm ago", (long long)(elapsed / 60));
+                        snprintf(off_sub, sizeof(off_sub), TR_T("Offline · %lldm ago", "オフライン · %lld分前"), (long long)(elapsed / 60));
                     } else if (elapsed < 86400) {
-                        snprintf(off_sub, sizeof(off_sub), "Offline · %lldh ago", (long long)(elapsed / 3600));
+                        snprintf(off_sub, sizeof(off_sub), TR_T("Offline · %lldh ago", "オフライン · %lld時間前"), (long long)(elapsed / 3600));
                     } else {
-                        snprintf(off_sub, sizeof(off_sub), "Offline · %lldd ago", (long long)(elapsed / 86400));
+                        snprintf(off_sub, sizeof(off_sub), TR_T("Offline · %lldd ago", "オフライン · %lld日前"), (long long)(elapsed / 86400));
                     }
                 } else {
-                    snprintf(off_sub, sizeof(off_sub), "Offline");
+                    snprintf(off_sub, sizeof(off_sub), "%s", TR_T("Offline", "オフライン"));
                 }
                 tr_panel_draw_dot_label(g, cr, text_x, row.y + 29.0, text_w,
                                         pal->fg_muted, pal->fg_muted, off_sub, &f_sub);
@@ -420,11 +426,14 @@ void tr_panel_render(const tr_gfx_t *g, cairo_t *cr, int scale,
 
             if (peer->online) {
                 bool connecting = (now_ms < peer->connecting_until_ms);
-                const char *plabel = connecting ? "Connecting..." : (peer->viewing ? "Show" : "Connect");
+                const char *plabel = connecting
+                    ? TR_T("Connecting...", "接続中…")
+                    : (peer->viewing ? TR_T("Show", "表示") : TR_T("Connect", "接続"));
                 tr_panel_draw_secondary_btn(g, cr, btn, plabel, connecting, btn_hot, btn_prs, &f_pbtn, pal);
             } else if (peer->can_wake) {
                 bool waking = (now_ms < peer->waking_until_ms);
-                tr_panel_draw_secondary_btn(g, cr, btn, waking ? "Waking..." : "Wake",
+                tr_panel_draw_secondary_btn(g, cr, btn,
+                                            waking ? TR_T("Waking...", "起動中…") : TR_T("Wake", "スリープ解除"),
                                             waking, btn_hot, btn_prs, &f_pbtn, pal);
             }
         }
@@ -465,14 +474,15 @@ void tr_panel_render(const tr_gfx_t *g, cairo_t *cr, int scale,
 
         bool login_hot = (hovered.kind == TR_HIT_LAUNCH_LOGIN);
         double login_tw = 0.0, login_th = 0.0;
-        tr_panel_measure_text(g, cr, "Launch at Login", &f_footer, 200.0, &login_tw, &login_th);
+        const char *login_label = TR_T("Launch at Login", "ログイン時に起動");
+        tr_panel_measure_text(g, cr, login_label, &f_footer, 200.0, &login_tw, &login_th);
         double right_edge = (double)l->width - (double)TR_OUTER_MARGIN;
         double label_x = right_edge - login_tw;
         l->launch_login_box.x = floor(label_x - 8.0 - l->launch_login_box.w);
         l->launch_login_hit.x = l->launch_login_box.x;
         l->launch_login_hit.w = right_edge - l->launch_login_hit.x;
         tr_panel_draw_checkbox(g, cr, l->launch_login_box, st->launch_at_login, login_hot, pal);
-        tr_panel_draw_text_box(g, cr, "Launch at Login",
+        tr_panel_draw_text_box(g, cr, login_label,
                                label_x, l->footer.y,
                                login_tw + 2.0, l->footer.h,
                                &f_footer, login_hot ? pal->fg : pal->fg_secondary);

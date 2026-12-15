@@ -497,7 +497,7 @@ void startUpdateCheck(bool manual) {
             *result = tv::updater::checkForUpdates(lang, manual, skipped);
         } else {
             result->currentVersion = tv::updater::currentVersion();
-            result->error = "Host update check failed.";
+            result->error = tv::i18n::toUtf8(tv::i18n::tr(lang, tv::i18n::Key::ErrUpdateHostCheckFailed));
         }
         if (PostMessageW(owner, updateChecked, manual ? 1 : 0, (LPARAM)result.get()))
             result.release();
@@ -531,7 +531,7 @@ void startUpdateInstall() {
                     if (sawInstalling) {
                         result->ok = true;
                     } else {
-                        result->error = "Lost connection to TailRemote host during update.";
+                        result->error = tv::i18n::toUtf8(tv::i18n::tr(lang, tv::i18n::Key::ErrUpdateLostHost));
                     }
                     break;
                 }
@@ -554,19 +554,19 @@ void startUpdateInstall() {
                         PostMessageW(owner, updateStageMsg, static_cast<WPARAM>(lastStage), 1000);
                     }
                 } else if (phase == "error") {
-                    result->error = upd.str("error", "Update failed.");
+                    result->error = upd.str("error", tv::i18n::toUtf8(tv::i18n::tr(lang, tv::i18n::Key::ErrUpdateFailed)));
                     break;
                 } else if (phase == "idle" || phase == "available") {
                     if (sawInstalling) {
                         result->ok = true;
                     } else {
-                        result->error = "Update did not complete.";
+                        result->error = tv::i18n::toUtf8(tv::i18n::tr(lang, tv::i18n::Key::ErrUpdateIncomplete));
                     }
                     break;
                 }
             }
             if (!result->ok && result->error.empty()) {
-                result->error = "Update timed out.";
+                result->error = tv::i18n::toUtf8(tv::i18n::tr(lang, tv::i18n::Key::ErrUpdateTimedOut));
             }
         } else if (!hostReachable) {
             std::optional<tv::updater::UpdateInfo> offlineInfo = fallbackInfo;
@@ -575,7 +575,9 @@ void startUpdateInstall() {
                 if (refreshed.ok && refreshed.updateAvailable) {
                     offlineInfo = std::move(refreshed.info);
                 } else {
-                    result->error = refreshed.error.empty() ? "No update available." : refreshed.error;
+                    result->error = refreshed.error.empty()
+                        ? tv::i18n::toUtf8(tv::i18n::tr(lang, tv::i18n::Key::ErrUpdateNone))
+                        : refreshed.error;
                 }
             }
             if (offlineInfo && !offlineInfo->urls.empty() && !offlineInfo->sha256.empty()) {
@@ -591,7 +593,7 @@ void startUpdateInstall() {
                     });
             }
         } else {
-            result->error = "No update available.";
+            result->error = tv::i18n::toUtf8(tv::i18n::tr(lang, tv::i18n::Key::ErrUpdateNone));
         }
         if (PostMessageW(owner, updateApplied, 0, (LPARAM)result.get()))
             result.release();

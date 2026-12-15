@@ -374,7 +374,7 @@ final class TailscaleShareCard {
         if let error = state.networkError {
             subtitleLabel.stringValue = httpsRequired
                 ? lang.t("tailscale.httpsRequired")
-                : (showAI ? lang.t("ai.tailscaleFailed") : error)
+                : (showAI ? lang.t("ai.tailscaleFailed") : lang.localizeTailscaleError(error))
             subtitleLabel.textColor = .systemOrange
         } else if state.remoteURL != nil {
             subtitleLabel.stringValue = lang.t("share.scanOrCopy")

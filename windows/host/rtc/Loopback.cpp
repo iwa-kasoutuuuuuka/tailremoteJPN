@@ -2,6 +2,7 @@
 #include "media/Desktop.h"
 #include <audioclient.h>
 #include <mmdeviceapi.h>
+#include <mmreg.h>
 #include "TailOpus.h"
 #include <cstdio>
 #include <vector>
@@ -35,11 +36,12 @@ bool Loopback::start(PacketCallback onPacket) {
         if (!encoder) {
             std::fprintf(stderr, "WASAPI: Opus CELT encoder initialization failed\n");
         } else {
-            WAVEFORMATEX fmt{WAVE_FORMAT_PCM, 2, 48000, 192000, 4, 16, 0};
+            WAVEFORMATEX fmt{WAVE_FORMAT_IEEE_FLOAT, 2, 48000, 384000, 8, 32, 0};
             constexpr size_t kFrameSamples = 960; // 20 ms at 48 kHz
-            constexpr size_t kFrameInts = kFrameSamples * 2; // stereo
-            std::vector<int16_t> pending;
-            pending.reserve(kFrameInts * 4);
+            constexpr size_t kFrameFloats = kFrameSamples * 2; // stereo
+            std::vector<float> pending;
+            pending.reserve(kFrameFloats * 4);
+            size_t pendingHead = 0;
             uint8_t opusBuf[480];
             LARGE_INTEGER qpcFreq{};
             QueryPerformanceFrequency(&qpcFreq);
@@ -72,6 +74,7 @@ bool Loopback::start(PacketCallback onPacket) {
                         checkAudio(audio->Start(), "Start system audio")) {
                         signalReady(true);
                         pending.clear();
+                        pendingHead = 0;
 
                         while (!stop.stop_requested()) {
                             UINT32 size = 0;
@@ -82,15 +85,14 @@ bool Loopback::start(PacketCallback onPacket) {
                             if (!checkAudio(capture->GetBuffer(&data, &size, &flags, nullptr, nullptr), "Read system audio")) break;
                             const size_t samples = size_t(size) * 2;
                             if (flags & AUDCLNT_BUFFERFLAGS_SILENT) {
-                                pending.insert(pending.end(), samples, 0);
+                                pending.insert(pending.end(), samples, 0.0f);
                             } else {
-                                pending.insert(pending.end(), reinterpret_cast<const int16_t*>(data),
-                                               reinterpret_cast<const int16_t*>(data) + samples);
+                                pending.insert(pending.end(), reinterpret_cast<const float*>(data),
+                                               reinterpret_cast<const float*>(data) + samples);
                             }
                             capture->ReleaseBuffer(size);
 
-                            size_t used = 0;
-                            while (pending.size() - used >= kFrameInts) {
+                            while (pending.size() - pendingHead >= kFrameFloats) {
                                 const uint32_t wallTs = wallRtpTs48k();
                                 if (!hasTs) {
                                     rtpTs48k = wallTs;
@@ -100,16 +102,20 @@ bool Loopback::start(PacketCallback onPacket) {
                                     /* Re-sync forward on capture gaps (> 200 ms) while keeping steady 960-tick steps normally */
                                     if (drift > 9600) rtpTs48k = wallTs;
                                 }
-                                int encoded = tailopus_encode_i16(encoder, pending.data() + used, int(kFrameSamples),
-                                                                  opusBuf, int(sizeof(opusBuf)));
+                                int encoded = tailopus_encode_float(encoder, pending.data() + pendingHead, int(kFrameSamples),
+                                                                    opusBuf, int(sizeof(opusBuf)));
                                 if (encoded > 0 && onPacket) {
                                     onPacket(opusBuf, static_cast<size_t>(encoded), rtpTs48k);
                                 }
                                 rtpTs48k += static_cast<uint32_t>(kFrameSamples);
-                                used += kFrameInts;
+                                pendingHead += kFrameFloats;
                             }
-                            if (used > 0) {
-                                pending.erase(pending.begin(), pending.begin() + used);
+                            if (pendingHead == pending.size()) {
+                                pending.clear();
+                                pendingHead = 0;
+                            } else if (pendingHead >= kFrameFloats * 4) {
+                                pending.erase(pending.begin(), pending.begin() + pendingHead);
+                                pendingHead = 0;
                             }
                         }
                         audio->Stop();

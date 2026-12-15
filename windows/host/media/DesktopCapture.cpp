@@ -86,10 +86,11 @@ CaptureResult Desktop::captureFrame(unsigned timeout, bool showCursor, std::stri
     if (softwareGdiFallback_) {
         return captureSoftwareGdi(timeout, showCursor, err);
     }
+    bool secureDesktop = false;
     if (monitorCapture_) {
         const ULONGLONG now = GetTickCount64();
         if (now >= nextHdrCheckAt_) {
-            nextHdrCheckAt_ = now + 1000;
+            nextHdrCheckAt_ = now + 5000;
             const bool currentHdr = queryLiveOutputHdr(adapterLuid_, displayName_, outputDevice_.Get(), hdr_);
             if (currentHdr != hdr_) {
                 return CaptureResult::Recreate;
@@ -98,7 +99,12 @@ CaptureResult Desktop::captureFrame(unsigned timeout, bool showCursor, std::stri
                 sdrWhiteScale_ = querySdrWhiteScale(displayName_);
             }
         }
-        if (!isSecureDesktopActive()) {
+        if (now >= nextSecureCheckAt_) {
+            nextSecureCheckAt_ = now + 150;
+            cachedSecureDesktop_ = isSecureDesktopActive();
+        }
+        secureDesktop = cachedSecureDesktop_;
+        if (!secureDesktop) {
             secureDupDeadline_ = 0;
             if ((usingFallbackAdapter_ || gdiSecureFallback_) && checkThreadInputDesktop().mismatch) {
                 return CaptureResult::DesktopSwitch;
@@ -133,7 +139,7 @@ CaptureResult Desktop::captureFrame(unsigned timeout, bool showCursor, std::stri
     };
     if (wgcBridge_) {
         cursorEmbedded_ = false;
-        if (!isSecureDesktopActive()) {
+        if (!secureDesktop) {
             bool convErr = false;
             auto result = wgcBridge_->read(timeout, showCursor, [this, &convErr, err](auto* texture) {
                 if (!convert(texture, err)) { convErr = true; return false; }
@@ -346,6 +352,9 @@ CaptureResult Desktop::captureFrame(unsigned timeout, bool showCursor, std::stri
             cursorEmbedded_ = !showCursor && GetCursorInfo(&ci) && (ci.flags & CURSOR_SHOWING) != 0;
         }
     }
+    if (info.LastPresentTime.QuadPart == 0 && !showCursor && !lastShowCursor_ && received_) {
+        return CaptureResult::Timeout;
+    }
     ComPtr<ID3D11Texture2D> texture;
     if (!setHrError(resource.As(&texture), "Desktop texture", err)) return CaptureResult::Error;
     D3D11_TEXTURE2D_DESC frameDesc{};
@@ -353,19 +362,21 @@ CaptureResult Desktop::captureFrame(unsigned timeout, bool showCursor, std::stri
     if (int(frameDesc.Width) != (bounds_.right - bounds_.left) || int(frameDesc.Height) != (bounds_.bottom - bounds_.top)) {
         return CaptureResult::Recreate;
     }
-    if (lastFrame_) {
-        D3D11_TEXTURE2D_DESC cached{};
-        lastFrame_->GetDesc(&cached);
-        if (cached.Width != frameDesc.Width || cached.Height != frameDesc.Height || cached.Format != frameDesc.Format) {
-            lastFrame_.Reset();
+    if (showCursor || lastShowCursor_) {
+        if (lastFrame_) {
+            D3D11_TEXTURE2D_DESC cached{};
+            lastFrame_->GetDesc(&cached);
+            if (cached.Width != frameDesc.Width || cached.Height != frameDesc.Height || cached.Format != frameDesc.Format) {
+                lastFrame_.Reset();
+            }
         }
+        if (!lastFrame_) {
+            D3D11_TEXTURE2D_DESC desc = frameDesc;
+            desc.MiscFlags = 0;
+            device_->CreateTexture2D(&desc, nullptr, &lastFrame_);
+        }
+        if (lastFrame_) context_->CopyResource(lastFrame_.Get(), texture.Get());
     }
-    if (!lastFrame_) {
-        D3D11_TEXTURE2D_DESC desc = frameDesc;
-        desc.MiscFlags = 0;
-        device_->CreateTexture2D(&desc, nullptr, &lastFrame_);
-    }
-    if (lastFrame_) context_->CopyResource(lastFrame_.Get(), texture.Get());
     lastShowCursor_ = showCursor;
     if (!convert(showCursor ? compositeCursor(texture.Get()) : texture.Get(), err))
         return CaptureResult::Error;

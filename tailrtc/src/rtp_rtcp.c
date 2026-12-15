@@ -466,16 +466,19 @@ static int next_nal(nal_cursor_t *cur, nal_slice_t *out)
         return 1;
     }
 
-    /* Annex B: scan for 00 00 00 01 or 00 00 01 start codes */
+    /* Annex B: scan for 00 00 00 01 or 00 00 01 start codes using SIMD-accelerated memchr */
     const uint8_t *buf = cur->buf;
     size_t len = cur->len;
     size_t i = cur->off;
 
     while (i + 3u <= len) {
+        const uint8_t *z = (const uint8_t *)memchr(buf + i, 0, len - i - 2u);
+        if (!z) break;
+        i = (size_t)(z - buf);
         size_t sc_len = 0;
-        if (i + 4u <= len && buf[i] == 0 && buf[i + 1] == 0 && buf[i + 2] == 0 && buf[i + 3] == 1) {
+        if (i + 4u <= len && buf[i + 1] == 0 && buf[i + 2] == 0 && buf[i + 3] == 1) {
             sc_len = 4;
-        } else if (buf[i] == 0 && buf[i + 1] == 0 && buf[i + 2] == 1) {
+        } else if (buf[i + 1] == 0 && buf[i + 2] == 1) {
             sc_len = 3;
         } else {
             i++;
@@ -484,8 +487,14 @@ static int next_nal(nal_cursor_t *cur, nal_slice_t *out)
         size_t nal_start = i + sc_len;
         size_t j = nal_start;
         while (j + 3u <= len) {
-            if ((j + 4u <= len && buf[j] == 0 && buf[j + 1] == 0 && buf[j + 2] == 0 && buf[j + 3] == 1) ||
-                (buf[j] == 0 && buf[j + 1] == 0 && buf[j + 2] == 1)) {
+            const uint8_t *nz = (const uint8_t *)memchr(buf + j, 0, len - j - 2u);
+            if (!nz) {
+                j = len;
+                break;
+            }
+            j = (size_t)(nz - buf);
+            if ((j + 4u <= len && buf[j + 1] == 0 && buf[j + 2] == 0 && buf[j + 3] == 1) ||
+                (buf[j + 1] == 0 && buf[j + 2] == 1)) {
                 break;
             }
             j++;

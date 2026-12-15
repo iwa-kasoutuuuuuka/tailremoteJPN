@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TailRemote 日本語版 — 詳細な使い方ガイド</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #131722;
+      --surface-2: #1a2030;
+      --border: #273046;
+      --text: #e8edf7;
+      --muted: #9aa7c0;
+      --accent: #4f8cff;
+      --accent-soft: rgba(79, 140, 255, 0.14);
+      --green: #2dd4a0;
+      --green-soft: rgba(45, 212, 160, 0.14);
+      --amber: #f5b841;
+      --amber-soft: rgba(245, 184, 65, 0.14);
+      --purple: #a78bfa;
+      --code-bg: #0d111a;
+      --radius: 14px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    [data-theme="light"] {
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --surface-2: #eef2fa;
+      --border: #d7e0ef;
+      --text: #141a26;
+      --muted: #52607a;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.10);
+      --green: #059669;
+      --green-soft: rgba(5, 150, 105, 0.10);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --purple: #7c3aed;
+      --code-bg: #eef2f9;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      font-size: 0.9rem;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .theme-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 36px 20px 80px;
+    }
+    .hero {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 16%, var(--surface)), var(--surface));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 36px;
+    }
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.7rem, 3vw, 2.4rem);
+      line-height: 1.25;
+    }
+    .hero p {
+      margin: 0 0 20px;
+      color: var(--muted);
+      max-width: 780px;
+      font-size: 1.02rem;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .pill.green { background: var(--green-soft); color: var(--green); border-color: color-mix(in srgb, var(--green) 35%, transparent); }
+    section {
+      margin-bottom: 44px;
+    }
+    h2 {
+      font-size: 1.45rem;
+      margin: 0 0 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    h3 {
+      font-size: 1.1rem;
+      margin: 20px 0 10px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .diagram-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin: 16px 0;
+      overflow-x: auto;
+    }
+    .diagram-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .step-num {
+      display: inline-flex;
+      width: 28px;
+      height: 28px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+    .step-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+    .callout {
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      border: 1px solid var(--border);
+      background: var(--accent-soft);
+    }
+    .callout.green { background: var(--green-soft); border-color: color-mix(in srgb, var(--green) 40%, transparent); }
+    .callout.amber { background: var(--amber-soft); border-color: color-mix(in srgb, var(--amber) 40%, transparent); }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+    code {
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.88em;
+    }
+    pre code { background: none; padding: 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.92rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; background: var(--surface-2); }
+    ul { padding-left: 20px; }
+    li { margin: 6px 0; }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.86rem;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <a class="brand" href="#top">
+        <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="8" fill="#4f8cff"/>
+          <rect x="5" y="6.5" width="18" height="11.5" rx="2.2" stroke="#fff" stroke-width="2"/>
+          <path d="M10.5 21.5h7M14 18v3.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        TailRemote 日本語版
+        <span class="badge">詳細ガイド</span>
+      </a>
+      <nav class="nav-links" aria-label="目次">
+        <a href="#architecture">仕組み</a>
+        <a href="#setup">導入手順</a>
+        <a href="#modes">接続モード</a>
+        <a href="#controls">画面・タッチ操作</a>
+        <a href="#transfer">ファイル転送</a>
+        <a href="#features">便利機能</a>
+        <a href="#cli">CLI・FAQ</a>
+        <button class="theme-btn" id="themeBtn" type="button">テーマ切替</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="hero">
+      <h1>ブラウザだけで 120fps 操作。<br />TailRemote 日本語版 完全ガイド</h1>
+      <p>
+        TailRemote は、操作される PC（ホスト）に <strong>約 0.5 MB のネイティブアプリ</strong>を入れるだけで、
+        別の PC・iPad・スマートフォンから<strong>アプリ不要（ブラウザのみ）</strong>で超低遅延リモート操作できるツールです。
+        完全 P2P（暗号化 WebRTC）で通信するため、クラウドアカウントも中継サーバーも不要です。
+      </p>
+      <div class="pill-row">
+        <span class="pill green">✓ 操作側端末はアプリ不要（ブラウザのみ）</span>
+        <span class="pill">⚡ 最大 120fps ハードウェア HEVC</span>
+        <span class="pill">🔒 P2P 暗号化（Tailscale / LAN・VPN）</span>
+        <span class="pill">🇯🇵 UI・エラー・CLI ヘルプ完全日本語化</span>
+      </div>
+    </div>
+
+    <!-- 1. 仕組み -->
+    <section id="architecture">
+      <h2>1. 仕組みと必要なもの（全体イラスト）</h2>
+      <div class="callout green">
+        <strong>ポイント：操作する側の端末（スマホ・タブレット・別 PC）に TailRemote アプリを入れる必要はありません。</strong><br />
+        Chrome / Safari / Edge / Firefox などの標準ブラウザで URL を開くか、QR コードを読み取るだけで即座に接続できます。
+      </div>
+
+      <div class="diagram-box" role="img" aria-label="TailRemote の全体構成図">
+        <svg viewBox="0 0 920 270" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="gHost" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#4f8cff" stop-opacity="0.22"/>
+              <stop offset="100%" stop-color="#4f8cff" stop-opacity="0.06"/>
+            </linearGradient>
+            <linearGradient id="gClient" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#2dd4a0" stop-opacity="0.22"/>
+              <stop offset="100%" stop-color="#2dd4a0" stop-opacity="0.06"/>
+            </linearGradient>
+            <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f8cff"/>
+            </marker>
+            <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#2dd4a0"/>
+            </marker>
+          </defs>
+
+          <!-- Host PC Card -->
+          <rect x="20" y="24" width="275" height="222" rx="16" fill="url(#gHost)" stroke="#4f8cff" stroke-width="1.6"/>
+          <text x="157" y="54" text-anchor="middle" fill="currentColor" font-size="16" font-weight="700">操作される側（ホスト PC）</text>
+          <text x="157" y="75" text-anchor="middle" fill="#4f8cff" font-size="12.5" font-weight="600">TailRemote ホストを導入（約 0.5 MB）</text>
+          <!-- Monitor icon -->
+          <rect x="92" y="92" width="130" height="76" rx="8" fill="#0d111a" stroke="#4f8cff" stroke-width="1.8"/>
+          <rect x="102" y="102" width="110" height="56" rx="4" fill="#1e293b"/>
+          <rect x="110" y="110" width="44" height="24" rx="3" fill="#4f8cff" opacity="0.7"/>
+          <rect x="160" y="110" width="44" height="40" rx="3" fill="#2dd4a0" opacity="0.5"/>
+          <path d="M138 168 L138 182 M176 168 L176 182 M122 182 L192 182" stroke="#4f8cff" stroke-width="2.2" stroke-linecap="round"/>
+          <text x="157" y="206" text-anchor="middle" fill="currentColor" font-size="12">Windows 10/11 · macOS 13+ · Omarchy</text>
+          <text x="157" y="226" text-anchor="middle" fill="#9aa7c0" font-size="11.5">ハードウェア HEVC / H.264 + TailRTC</text>
+
+          <!-- Center P2P Tunnel -->
+          <rect x="338" y="58" width="244" height="154" rx="16" fill="#1a2030" stroke="#273046" stroke-width="1.5" stroke-dasharray="6 4"/>
+          <text x="460" y="88" text-anchor="middle" fill="#e8edf7" font-size="14" font-weight="700">直接 P2P 暗号化通信</text>
+          <text x="460" y="108" text-anchor="middle" fill="#9aa7c0" font-size="12">DTLS / SRTP (WebRTC)</text>
+          <rect x="360" y="122" width="200" height="34" rx="8" fill="#0d111a" stroke="#4f8cff" stroke-width="1.2"/>
+          <text x="460" y="143" text-anchor="middle" fill="#93c5fd" font-size="12">Tailscale (WireGuard) 経由</text>
+          <rect x="360" y="164" width="200" height="34" rx="8" fill="#0d111a" stroke="#2dd4a0" stroke-width="1.2"/>
+          <text x="460" y="185" text-anchor="middle" fill="#6ee7b7" font-size="12">または LAN / VPN ダイレクト接続</text>
+
+          <!-- Arrows -->
+          <line x1="295" y1="108" x2="336" y2="108" stroke="#4f8cff" stroke-width="2.4" marker-end="url(#arrowBlue)"/>
+          <line x1="582" y1="108" x2="623" y2="108" stroke="#4f8cff" stroke-width="2.4" marker-end="url(#arrowBlue)"/>
+          <text x="460" y="42" text-anchor="middle" fill="#4f8cff" font-size="12" font-weight="600">映像（最大 120fps）＋音声（Opus）＋クリップボード ──▶</text>
+
+          <line x1="625" y1="168" x2="584" y2="168" stroke="#2dd4a0" stroke-width="2.4" marker-end="url(#arrowGreen)"/>
+          <line x1="338" y1="168" x2="297" y2="168" stroke="#2dd4a0" stroke-width="2.4" marker-end="url(#arrowGreen)"/>
+          <text x="460" y="242" text-anchor="middle" fill="#2dd4a0" font-size="12" font-weight="600">◀── マウス・キーボード・タッチ操作・ファイル転送</text>
+
+          <!-- Client Browser Card -->
+          <rect x="625" y="24" width="275" height="222" rx="16" fill="url(#gClient)" stroke="#2dd4a0" stroke-width="1.6"/>
+          <text x="762" y="54" text-anchor="middle" fill="currentColor" font-size="16" font-weight="700">操作する側（ビューアー）</text>
+          <text x="762" y="75" text-anchor="middle" fill="#2dd4a0" font-size="12.5" font-weight="700">専用アプリ不要・ブラウザのみ！</text>
+          <!-- Browser + Phone icons -->
+          <rect x="665" y="96" width="112" height="72" rx="8" fill="#0d111a" stroke="#2dd4a0" stroke-width="1.6"/>
+          <line x1="665" y1="112" x2="777" y2="112" stroke="#2dd4a0" stroke-width="1.2"/>
+          <circle cx="676" cy="104" r="2.5" fill="#f87171"/>
+          <circle cx="685" cy="104" r="2.5" fill="#fbbf24"/>
+          <circle cx="694" cy="104" r="2.5" fill="#34d399"/>
+          <text x="721" y="144" text-anchor="middle" fill="#e8edf7" font-size="11.5">PC / iPad</text>
+          <rect x="795" y="102" width="54" height="82" rx="9" fill="#0d111a" stroke="#2dd4a0" stroke-width="1.6"/>
+          <rect x="814" y="108" width="16" height="3" rx="1.5" fill="#2dd4a0" opacity="0.6"/>
+          <text x="822" y="148" text-anchor="middle" fill="#e8edf7" font-size="11">スマホ</text>
+          <text x="762" y="206" text-anchor="middle" fill="currentColor" font-size="12">Chrome · Safari · Edge · Firefox</text>
+          <text x="762" y="226" text-anchor="middle" fill="#9aa7c0" font-size="11.5">URL を開く / QR スキャンで即接続</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 2. 導入手順 -->
+    <section id="setup">
+      <h2>2. かんたん 3 ステップ導入手順</h2>
+      <div class="grid-3">
+        <div class="card">
+          <div class="step-head"><span class="step-num">1</span>ホスト PC にインストール</div>
+          <ul>
+            <li><strong>Windows</strong>: <code>TailRemote-windows-x64-setup.exe</code> を実行（ポータブル zip も可）。「リモートロック解除」にチェックを入れるとロック画面・UAC も操作可能。</li>
+            <li><strong>macOS</strong>: <code>TailRemote.app</code> を <code>/Applications</code> へコピーし、<strong>画面収録</strong>と<strong>アクセシビリティ</strong>を許可。</li>
+            <li><strong>Omarchy (Arch/Hyprland)</strong>: <code>sudo pacman -U tailremote-*.pkg.tar.zst</code> 後に <code>systemctl --user enable --now tailremote-host.service</code>。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="step-head"><span class="step-num">2</span>接続モードを選ぶ</div>
+          <ul>
+            <li><strong>Tailscale モード（推奨・外出先 OK）</strong>:<br />ホストで Tailscale に接続し、<a href="https://login.tailscale.com/admin/dns" target="_blank" rel="noopener">Tailscale 管理画面</a> で <strong>HTTPS Certificates</strong> を ON にする。</li>
+            <li><strong>LAN / VPN モード（ダイレクト接続）</strong>:<br />TailRemote パネル上部の <code>LAN / VPN</code> タブへ切替 → トグルを ON にするだけ。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="step-head"><span class="step-num">3</span>ブラウザで開く / QR スキャン</div>
+          <ul>
+            <li>パネルに表示された <strong>「リンクをコピー」</strong> を押して別端末のブラウザで開くか、<strong>QR コード</strong>をスマホで読み取ります。</li>
+            <li>ダイレクト接続時は初回のみアクセストークン（QR コードに含まれるためスキャン時は自動入力）を入力します。</li>
+            <li>数秒でリモートデスクトップ画面が表示されます。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout amber">
+        <strong>ファイアウォール / Tailscale ACL の注意:</strong>
+        Web UI は <code>tcp:7443</code>、WebRTC 映像・音声は動的な P2P UDP（<code>udp:*</code>）を使用します。厳格な ACL やファイアウォール環境では両方を許可してください。
+      </div>
+    </section>
+
+    <!-- 3. 接続モード比較 -->
+    <section id="modes">
+      <h2>3. 接続モードの選び方（Tailscale vs LAN / VPN）</h2>
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>比較項目</th>
+              <th>Tailscale モード</th>
+              <th>LAN / VPN（ダイレクト接続）モード</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>外出先からの接続</strong></td>
+              <td>◎ どこからでも接続可能</td>
+              <td>△ 自宅 LAN または既存 VPN 内のみ</td>
+            </tr>
+            <tr>
+              <td><strong>操作側端末の前提</strong></td>
+              <td>Tailscale 参加済み＋ブラウザ（TailRemote アプリ不要）</td>
+              <td><strong>ブラウザのみ（Tailscale も不要）</strong></td>
+            </tr>
+            <tr>
+              <td><strong>URL 形式</strong></td>
+              <td><code>https://&lt;マシン名&gt;.ts.net:7443</code></td>
+              <td><code>http://&lt;IPアドレス&gt;:&lt;ポート&gt;/?token=...</code></td>
+            </tr>
+            <tr>
+              <td><strong>向いている用途</strong></td>
+              <td>外出先・カフェ・モバイル回線からの作業</td>
+              <td>自宅 Wi-Fi・有線 LAN・Headscale / NetBird / ZeroTier</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. 画面・ツールバー・タッチ操作 -->
+    <section id="controls">
+      <h2>4. Web ビューアーの操作方法とタッチ操作</h2>
+      <p>接続すると画面上部にコンパクトなフローティングツールバーが表示されます（ピン留めしない場合は自動で隠れます）。</p>
+
+      <div class="diagram-box" role="img" aria-label="Web ビューアーのツールバー図解">
+        <svg viewBox="0 0 900 150" xmlns="http://www.w3.org/2000/svg">
+          <rect x="60" y="18" width="780" height="54" rx="27" fill="#131722" stroke="#334155" stroke-width="1.6"/>
+          <!-- Buttons -->
+          <rect x="82" y="29" width="44" height="32" rx="16" fill="#1e293b"/>
+          <text x="104" y="49" text-anchor="middle" fill="#e8edf7" font-size="12">📌</text>
+
+          <rect x="138" y="29" width="124" height="32" rx="16" fill="#1e293b" stroke="#4f8cff" stroke-width="1.2"/>
+          <text x="200" y="49" text-anchor="middle" fill="#e8edf7" font-size="12.5" font-weight="600">🖥 ディスプレイ</text>
+
+          <rect x="274" y="29" width="100" height="32" rx="16" fill="#1e293b" stroke="#2dd4a0" stroke-width="1.2"/>
+          <text x="324" y="49" text-anchor="middle" fill="#e8edf7" font-size="12.5" font-weight="600">⚡ 画質</text>
+
+          <rect x="386" y="29" width="94" height="32" rx="16" fill="#1e293b"/>
+          <text x="433" y="49" text-anchor="middle" fill="#e8edf7" font-size="12.5">🔊 音声</text>
+
+          <rect x="492" y="29" width="96" height="32" rx="16" fill="#1e293b"/>
+          <text x="540" y="49" text-anchor="middle" fill="#e8edf7" font-size="12.5">🖱 マウス</text>
+
+          <rect x="600" y="29" width="90" height="32" rx="16" fill="#1e293b"/>
+          <text x="645" y="49" text-anchor="middle" fill="#e8edf7" font-size="12.5">⌨ キー</text>
+
+          <rect x="702" y="29" width="114" height="32" rx="16" fill="#1e293b"/>
+          <text x="759" y="49" text-anchor="middle" fill="#e8edf7" font-size="12.5">⛶ 全画面</text>
+
+          <!-- Callout captions -->
+          <text x="104" y="102" text-anchor="middle" fill="#9aa7c0" font-size="11.5">固定/自動非表示</text>
+          <text x="200" y="102" text-anchor="middle" fill="#93c5fd" font-size="11.5">画面切替・解像度一致</text>
+          <text x="200" y="118" text-anchor="middle" fill="#93c5fd" font-size="11.5">仮想ディスプレイ追加</text>
+          <text x="324" y="102" text-anchor="middle" fill="#6ee7b7" font-size="11.5">最高画質 / 省データ</text>
+          <text x="324" y="118" text-anchor="middle" fill="#6ee7b7" font-size="11.5">統計 HUD・診断</text>
+          <text x="433" y="102" text-anchor="middle" fill="#9aa7c0" font-size="11.5">音声 ON/OFF</text>
+          <text x="540" y="102" text-anchor="middle" fill="#9aa7c0" font-size="11.5">タッチ用マウス</text>
+          <text x="645" y="102" text-anchor="middle" fill="#9aa7c0" font-size="11.5">修飾キー/IME</text>
+          <text x="759" y="102" text-anchor="middle" fill="#9aa7c0" font-size="11.5">フルスクリーン</text>
+        </svg>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>PC ブラウザでの操作</h3>
+          <ul>
+            <li><strong>ディスプレイメニュー</strong>: マルチモニター切替、「この画面に合わせる」解像度一致、1:1 等倍表示、新しいタブで別モニター同時表示。</li>
+            <li><strong>画質メニュー</strong>: <strong>最高画質</strong>（最大 120fps / 高鮮明）と<strong>省データ</strong>（低帯域向け 3 Mbps 上限）を即座に切替。<strong>統計 HUD</strong> で FPS・RTT・ビットレートをリアルタイム確認可能。</li>
+            <li><strong>クリップボード同期</strong>: 通常のコピー＆ペーストに加え、<code>Ctrl+Shift+C / V</code> で強制同期。</li>
+            <li><strong>Ctrl+Alt+Del</strong>: Windows ホスト接続時は「画質」メニューまたは <code>Ctrl+Alt+End</code> で送信可能（リモートロック解除有効時）。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>スマホ・iPad のタッチ操作</h3>
+          <ul>
+            <li><strong>1 本指スライド</strong>: 滑らかなトラックパッド操作（タップで左クリック、長押しスライドでドラッグ）。</li>
+            <li><strong>2 本指タップ</strong>: 右クリック。</li>
+            <li><strong>2 本指ドラッグ / ピンチ</strong>: スクロール / 拡大縮小（ズームイン）。</li>
+            <li><strong>3 本指ドラッグ</strong>: 拡大中の画面をパン移動。</li>
+            <li><strong>フローティングマウスボタン</strong>: 左・中（ホイール）・右ボタンを片手で長押し＆スライドして確実にドラッグ可能。</li>
+            <li><strong>修飾キーバー</strong>: ホスト OS に応じて <code>⌘ ⌃ ⌥ ⇧</code>（Mac）または <code>Ctrl Win Alt</code>（Windows）を表示。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ファイル転送 -->
+    <section id="transfer">
+      <h2>5. ドラッグ＆ドロップ 3 ゾーンファイル転送</h2>
+      <p>ブラウザ画面へファイルやフォルダをドラッグすると、下部に 3 つのドロップゾーンが表示されます。アプリ画面上に直接ドロップすると、そのまま貼り付け（自動ペースト）もできます。</p>
+
+      <div class="diagram-box" role="img" aria-label="3 ゾーンファイル転送図解">
+        <svg viewBox="0 0 900 180" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="16" width="265" height="148" rx="14" fill="#131722" stroke="#4f8cff" stroke-width="1.6"/>
+          <text x="152" y="54" text-anchor="middle" fill="#4f8cff" font-size="16" font-weight="700">📥 ダウンロード（既定）</text>
+          <text x="152" y="84" text-anchor="middle" fill="#e8edf7" font-size="13">ホストの Downloads フォルダへ保存</text>
+          <text x="152" y="108" text-anchor="middle" fill="#9aa7c0" font-size="12">複数ファイル・フォルダ一括転送に対応</text>
+          <text x="152" y="132" text-anchor="middle" fill="#9aa7c0" font-size="12">転送キューで進捗・残り時間・キャンセル可</text>
+
+          <rect x="317" y="16" width="265" height="148" rx="14" fill="#131722" stroke="#2dd4a0" stroke-width="1.6"/>
+          <text x="450" y="54" text-anchor="middle" fill="#2dd4a0" font-size="16" font-weight="700">🖥 デスクトップ</text>
+          <text x="450" y="84" text-anchor="middle" fill="#e8edf7" font-size="13">ホストのデスクトップへ直接保存</text>
+          <text x="450" y="108" text-anchor="middle" fill="#9aa7c0" font-size="12">エクスプローラー / Finder 上に落とすと</text>
+          <text x="450" y="132" text-anchor="middle" fill="#9aa7c0" font-size="12">開いているフォルダへ自動保存</text>
+
+          <rect x="615" y="16" width="265" height="148" rx="14" fill="#131722" stroke="#a78bfa" stroke-width="1.6"/>
+          <text x="747" y="54" text-anchor="middle" fill="#a78bfa" font-size="16" font-weight="700">📋 クリップボード</text>
+          <text x="747" y="84" text-anchor="middle" fill="#e8edf7" font-size="13">リモートクリップボードへコピー</text>
+          <text x="747" y="108" text-anchor="middle" fill="#9aa7c0" font-size="12">チャット・画像編集アプリへそのまま</text>
+          <text x="747" y="132" text-anchor="middle" fill="#9aa7c0" font-size="12">ドロップして自動貼り付け可能</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 6. 便利機能 -->
+    <section id="features">
+      <h2>6. 仮想ディスプレイ・リモートロック解除・Wake-on-LAN</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>🖥 仮想ディスプレイ</h3>
+          <p>モニターが繋がっていないヘッドレス PC でも、iPad やノート PC の解像度に 1:1 で一致する仮想画面を作成できます。</p>
+          <ul>
+            <li><strong>Windows</strong>: パネルまたは Web UI の「+ 仮想ディスプレイを追加」から SHA-256 検証付きで 1 クリック導入。</li>
+            <li><strong>macOS</strong>: ネイティブ HiDPI Retina 仮想ディスプレイを即座に生成。</li>
+            <li><strong>Omarchy</strong>: <code>tailremote up --headless</code> で仮想出力を作成。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>🔓 リモートロック解除 (UAC)</h3>
+          <p>パネル下部の <strong>「リモートロック解除」</strong> を ON にすると、ロック画面のパスワード入力や Windows の UAC（管理者昇格）ダイアログもリモート操作できます。</p>
+          <p style="color: var(--muted); font-size: 0.9rem;">ローカル専用の極小ネイティブサービスのみで処理され、外部クラウドは一切経由しません。</p>
+        </div>
+        <div class="card">
+          <h3>⚡ Wake-on-LAN (スリープ解除)</h3>
+          <p>同じ LAN 上にあるオフラインの PC を、パネルの「マイデバイス」または Web UI の「画質」メニューから <strong>「スリープ解除」</strong> ボタン 1 つで起動できます（別の TailRemote ホスト経由のリレー起動にも対応）。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. CLI & FAQ -->
+    <section id="cli">
+      <h2>7. CLI コマンド &amp; トラブルシューティング</h2>
+      <div class="card">
+        <h3>主な CLI コマンド</h3>
+        <pre><code>tailremote start                                           # バックグラウンドでホストを起動
+tailremote status                                          # 状態・URL・ディスプレイ・ピア一覧を表示
+tailremote url                                             # 接続用 HTTPS URL のみ出力
+tailremote direct on --port 17582                          # ダイレクト接続（LAN/VPN）を有効化
+tailremote direct rotate-token                             # アクセストークンを再生成
+tailremote display add --width 1920 --height 1080 --hidpi  # 仮想ディスプレイを作成
+tailremote wake &lt;peer名 または MACアドレス&gt;                 # スリープ中の PC を起動
+tailremote stop                                            # ホストを停止
+tailremote --help                                          # 日本語ヘルプを表示</code></pre>
+
+        <h3>よくある質問（FAQ）</h3>
+        <ul>
+          <li><strong>Q. 接続が「DERP（リレー）」になって遅い時は？</strong><br />
+            「画質」→「詳細と診断」に <strong>「AI 診断プロンプトをコピー」</strong> ボタンが表示されます。またファイアウォールで <code>udp:*</code>（エフェメラル UDP）が許可されているか確認してください。</li>
+          <li><strong>Q. HEVC 映像が映らない・カクつく場合は？</strong><br />
+            接続画面の <strong>「H.264 低ビットレートで再試行」</strong>、または「画質」→「詳細と診断」からコーデックを <code>H264</code> へ切り替えてください。</li>
+          <li><strong>Q. ビルド方法は？</strong><br />
+            Windows は <code>.\windows\build.ps1 -Architecture x64</code>、macOS は <code>./macos/install.sh</code>、Linux は <code>cmake -S linux -B linux/build -G Ninja -DCMAKE_BUILD_TYPE=Release &amp;&amp; cmake --build linux/build</code> でビルドできます。</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>
+      <p>
+        TailRemote 日本語版 (<code>tailremoteJPN</code>) ·
+        <a href="../README.md">README へ戻る</a> ·
+        <a href="https://github.com/iwa-kasoutuuuuuka/tailremoteJPN" target="_blank" rel="noopener">GitHub リポジトリ</a>
+      </p>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById('themeBtn');
+      const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+      let theme = localStorage.getItem('tr.guide.theme') || (prefersLight ? 'light' : 'dark');
+      const apply = () => {
+        root.setAttribute('data-theme', theme);
+        btn.textContent = theme === 'dark' ? '☀ ライト' : '🌙 ダーク';
+      };
+      apply();
+      btn.addEventListener('click', () => {
+        theme = theme === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem('tr.guide.theme', theme); } catch {}
+        apply();
+      });
+    })();
+  </script>
+</body>
+</html>

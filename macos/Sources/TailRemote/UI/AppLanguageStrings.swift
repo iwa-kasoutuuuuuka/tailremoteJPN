@@ -17,13 +17,17 @@ extension AppLanguage {
                 for (key, value) in englishOnlyStrings {
                     table[key] = value
                 }
+            } else if code == "ja" {
+                for (key, value) in japaneseExtendedStrings {
+                    table[key] = value
+                }
             }
             result[code] = table
         }
         return result
     }()
 
-    // English-only technical/backend errors (AppLanguage.t falls back to "en" automatically).
+    // English-only technical/backend errors (AppLanguage.t falls back to "en" automatically; "ja" has full Japanese).
     private static let englishOnlyStrings: [String: String] = [
         "direct.noInterface": "No active IPv4 interface",
         "devices.errorTitle": "Could not load devices",
@@ -33,7 +37,37 @@ extension AppLanguage {
         "ai.directFailed": "Direct network couldn’t start on this port.",
         "ai.tailscaleFailed": "Tailscale connection hit an unexpected issue.",
         "ai.updateFailed": "Couldn’t complete the update.",
+        "tailscale.connectContinue": "Connect Tailscale to continue.",
+        "tailscale.connect": "Connect to Tailscale.",
+        "tailscale.reconnecting": "Tailscale is reconnecting...",
     ]
+
+    private static let japaneseExtendedStrings: [String: String] = [
+        "direct.noInterface": "アクティブな IPv4 インターフェースがありません",
+        "devices.errorTitle": "デバイスを読み込めませんでした",
+        "update.checkFailedTitle": "アップデート確認に失敗しました",
+        "alert.openFailed": "{name} を開けませんでした",
+        "alert.checkTailscale": "両方のデバイスが Tailscale に接続されているか確認してください。",
+        "ai.directFailed": "このポートでダイレクト接続を開始できませんでした。",
+        "ai.tailscaleFailed": "Tailscale 接続で予期しない問題が発生しました。",
+        "ai.updateFailed": "アップデートを完了できませんでした。",
+        "tailscale.connectContinue": "続行するには Tailscale に接続してください。",
+        "tailscale.connect": "Tailscale に接続してください。",
+        "tailscale.reconnecting": "Tailscale に再接続中…",
+    ]
+
+    func localizeTailscaleError(_ raw: String) -> String {
+        switch raw {
+        case "Connect Tailscale to continue.":
+            return t("tailscale.connectContinue")
+        case "Connect to Tailscale.":
+            return t("tailscale.connect")
+        case "Tailscale is reconnecting...":
+            return t("tailscale.reconnecting")
+        default:
+            return raw
+        }
+    }
 
     private static let rawKeys = """
     menu.local
@@ -346,15 +380,15 @@ extension AppLanguage {
         ダイレクト接続
         全インターフェース有効 · 共有するアドレスを選択
         Wi-Fi、EasyTier、NetBird、WireGuard にも対応
-        アクセストークンをリセットし既存ブラウザを切断
+        アクセストークンをリセットし接続中のブラウザを切断
         クリックしてポートを変更
-        ダイレクトネットワークポート
+        ダイレクト接続のポート
         適用
         1024-65535（7443 と 17581 を除く）
         1024〜65535 のポートを入力してください（7443・17581 は不可）。
         マイデバイス
         他のデバイスを検索中…
-        他のデバイスがまだありません
+        他のデバイスはまだありません
         別の Mac で TailRemote を開いてワンクリック接続するか、上の QR コードをスキャンしてください。
         この Mac を操作中
         オンライン
@@ -371,12 +405,12 @@ extension AppLanguage {
         最新バージョンです
         TailRemote {version} は現在最新です。
         OK
-        AI にコピーして診断
+        AI 診断用にコピー
         コピー済み · AI に貼り付け
         スリープ解除
         {host} 経由でウェイクパケットを送信しました
-        同一LANに中継なし
-        ウェイク失敗
+        同一 LAN に中継デバイスなし
+        スリープ解除に失敗
         たった今
         {n}分前
         {n}時間前

@@ -4,6 +4,7 @@
 #include "tr_json.h"
 #include "tr_omarchy.h"
 #include "panel/tr_panel.h"
+#include "panel/tr_panel_i18n.h"
 #include "tr_tailscale.h"
 
 #include <arpa/inet.h>
@@ -60,6 +61,33 @@ static void resolve_default_web_dir(char *out, size_t cap) {
 }
 
 static void print_help(void) {
+    if (tr_panel_is_ja()) {
+        printf(
+            "TailRemote %s (Linux / Omarchy ネイティブホスト)\n\n"
+            "使い方:\n"
+            "  tailremote                  ネイティブ Wayland Hub UI を開く（ヘッドレス時は 'up'）\n"
+            "  tailremote panel [options]  ネイティブ Wayland / Omarchy Hub UI を開く\n"
+            "  tailremote up [options]     TailRemote ホストサーバーを起動\n"
+            "  tailremote status           Tailscale・ディスプレイ・エンコーダー・Omarchy の状態を表示\n"
+            "  tailremote --version, -v    バージョンを表示\n"
+            "  tailremote --help, -h       このヘルプを表示\n\n"
+            "'panel' のオプション:\n"
+            "  --port <N>                  ローカルホスト HTTP 問い合わせポート（既定: 7442）\n"
+            "  --theme <colors.toml>       Omarchy テーマパレットファイルを上書き\n"
+            "  --render-preview <out.png>  ヘッドレス 2x HiDPI PNG プレビューを出力して終了\n"
+            "  --scale <1..4>              --render-preview の拡大率（既定: 2）\n\n"
+            "'up' のオプション:\n"
+            "  --port <N>                  ローカル HTTP リッスンポート（既定: 7442）\n"
+            "  --https-port <N>            Tailscale Serve HTTPS ポート（既定: 7443）\n"
+            "  --web-dir <DIR>             web/ 静的アセットのパス\n"
+            "  --headless                  ディスプレイがない場合に Hyprland 仮想出力を作成\n"
+            "  --direct                    ダイレクト接続モード（0.0.0.0 + トークン認証）\n"
+            "  --token <TOKEN>             --direct モード用のカスタムトークン\n"
+            "  --no-serve                  'tailscale serve --bg' を実行しない\n"
+            "  --allow-local               127.0.0.1 からの WebRTC オファーを許可（テスト用）\n",
+            TAILREMOTE_VERSION);
+        return;
+    }
     printf(
         "TailRemote %s (Linux / Omarchy native host)\n\n"
         "Usage:\n"

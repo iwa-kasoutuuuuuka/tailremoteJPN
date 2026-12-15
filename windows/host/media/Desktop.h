@@ -121,6 +121,13 @@ private:
     bool received_ = false;
     bool lastShowCursor_ = false;
     bool cursorEmbedded_ = false;
+    ULONGLONG nextSecureCheckAt_ = 0;
+    bool cachedSecureDesktop_ = false;
+    bool hasLastColorParams_ = false;
+    uint32_t lastColorMode_ = 0;
+    float lastColorWhiteScale_ = 0.0f;
+    float lastColorW_ = 0.0f;
+    float lastColorH_ = 0.0f;
     const char* cursorShape_ = "default";
     const char* colorConvertMode_ = "unknown";
     std::unique_ptr<GraphicsCapture> graphics_;

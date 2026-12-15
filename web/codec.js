@@ -35,17 +35,36 @@ function fittedSize(width, height, fps, blockSize, frame, second, maxSide = Infi
 }
 
 const MC_CACHE_KEY = 'tr.mc.v1';
+let mcMemCache = null;
+let mcFlushScheduled = false;
 
 function readMediaCapCache() {
+  const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
+  if (mcMemCache && mcMemCache.ua === ua) return mcMemCache;
   try {
     const raw = localStorage.getItem(MC_CACHE_KEY);
-    if (!raw) return { ua: navigator.userAgent, map: {} };
-    const parsed = JSON.parse(raw);
-    if (parsed && parsed.ua === navigator.userAgent && parsed.map && typeof parsed.map === 'object') {
-      return parsed;
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.ua === ua && parsed.map && typeof parsed.map === 'object') {
+        mcMemCache = parsed;
+        return mcMemCache;
+      }
     }
   } catch {}
-  return { ua: navigator.userAgent, map: {} };
+  mcMemCache = { ua, map: {} };
+  return mcMemCache;
+}
+
+function scheduleMediaCapFlush() {
+  if (mcFlushScheduled) return;
+  mcFlushScheduled = true;
+  queueMicrotask(() => {
+    mcFlushScheduled = false;
+    if (!mcMemCache) return;
+    try {
+      localStorage.setItem(MC_CACHE_KEY, JSON.stringify(mcMemCache));
+    } catch {}
+  });
 }
 
 async function cachedDecodingCheck(key, video, predicate) {
@@ -54,11 +73,8 @@ async function cachedDecodingCheck(key, video, predicate) {
   const info = await navigator.mediaCapabilities.decodingInfo({ type: 'webrtc', video }).catch(() => null);
   if (!info) return false;
   const ok = Boolean(predicate(info));
-  try {
-    const fresh = readMediaCapCache();
-    fresh.map[key] = ok;
-    localStorage.setItem(MC_CACHE_KEY, JSON.stringify(fresh));
-  } catch {}
+  cache.map[key] = ok;
+  scheduleMediaCapFlush();
   return ok;
 }
 
@@ -87,6 +103,7 @@ export async function probeHEVCLevel(display, fps, requirePowerEfficient = true)
   // Probe the actual decoder from the level needed for this display down to the highest
   // supported level, without capping to Chrome's conservative SDP level-id=93 default.
   const prefix = requirePowerEfficient ? 'hevc' : 'hevc-s';
+  const candidates = [];
   for (let i = maxIdx; i >= 0; i--) {
     const [level, frame, second] = hevcLevels[i];
     const [w, h] = fittedSize(width, height, fps, 1, frame, second, Math.sqrt(frame * 8));
@@ -97,14 +114,24 @@ export async function probeHEVCLevel(display, fps, requirePowerEfficient = true)
       framerate: fps,
       bitrate: Math.min(50000000, Math.round(w * h * fps * 0.12)),
     };
-    const ok = await cachedDecodingCheck(
-      `${prefix}:${level}:${w}x${h}@${fps}`,
-      video,
-      (info) => info.supported && info.smooth && (!requirePowerEfficient || info.powerEfficient)
-    );
-    if (ok) return level;
+    candidates.push({ level, key: `${prefix}:${level}:${w}x${h}@${fps}`, video });
   }
-  return null;
+  const cache = readMediaCapCache();
+  // Fast path: if the highest needed level is already cached as supported, return immediately.
+  if (candidates.length && cache.map[candidates[0].key] === true) {
+    return candidates[0].level;
+  }
+  const results = await Promise.all(
+    candidates.map((c) =>
+      cachedDecodingCheck(
+        c.key,
+        c.video,
+        (info) => info.supported && info.smooth && (!requirePowerEfficient || info.powerEfficient)
+      )
+    )
+  );
+  const hitIdx = results.indexOf(true);
+  return hitIdx >= 0 ? candidates[hitIdx].level : null;
 }
 
 export async function supportsEfficientHEVC(hostCodecs, receiverCodecs, display, fps) {

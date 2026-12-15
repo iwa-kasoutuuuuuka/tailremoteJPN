@@ -376,9 +376,19 @@ bool Desktop::convertWithShader(ID3D11Texture2D* texture, std::string* err) {
     if (!srv) return false;
 
     const DXGI_FORMAT viewFormat = resolveSrvFormat(srcDesc.Format);
-    const ColorParams params{resolveColorMode(viewFormat, hdr_), sdrWhiteScale_,
-                             static_cast<float>(width_), static_cast<float>(height_)};
-    context_->UpdateSubresource(colorParamsCb_.Get(), 0, nullptr, &params, 0, 0);
+    const uint32_t colorMode = resolveColorMode(viewFormat, hdr_);
+    const float fw = static_cast<float>(width_);
+    const float fh = static_cast<float>(height_);
+    if (!hasLastColorParams_ || lastColorMode_ != colorMode ||
+        lastColorWhiteScale_ != sdrWhiteScale_ || lastColorW_ != fw || lastColorH_ != fh) {
+        const ColorParams params{colorMode, sdrWhiteScale_, fw, fh};
+        context_->UpdateSubresource(colorParamsCb_.Get(), 0, nullptr, &params, 0, 0);
+        hasLastColorParams_ = true;
+        lastColorMode_ = colorMode;
+        lastColorWhiteScale_ = sdrWhiteScale_;
+        lastColorW_ = fw;
+        lastColorH_ = fh;
+    }
 
     ID3D11Buffer* cb = colorParamsCb_.Get();
     ID3D11SamplerState* sampler = linearSampler_.Get();
