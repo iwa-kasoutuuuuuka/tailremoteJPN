@@ -17,6 +17,8 @@ const SERVER_NAME = 'tailremote-mcp';
 const SERVER_VERSION = '2.1.0-jpn.1';
 const DEFAULT_PROTOCOL_VERSION = '2024-11-05';
 const DEFAULT_BASE_URLS = ['http://127.0.0.1:17581', 'http://127.0.0.1:7442'];
+const MAX_LINE_BYTES = 64 * 1024;
+const MAX_RESPONSE_BYTES = 1024 * 1024;
 
 export function validateLocalBaseUrl(raw) {
   let u;
@@ -92,7 +94,23 @@ export function createDefaultApiFetch(env = process.env) {
           redirect: 'manual',
           signal: controller.signal,
         });
+        if (res.status >= 300 && res.status < 400) {
+          return {
+            ok: false,
+            status: res.status,
+            json: { error: 'ローカルポートから予期しないリダイレクトが返されました。' },
+            text: '',
+            base,
+          };
+        }
+        const contentLen = Number(res.headers.get('content-length') || 0);
+        if (Number.isFinite(contentLen) && contentLen > MAX_RESPONSE_BYTES) {
+          throw new Error('ローカル API の応答サイズが上限（1 MiB）を超えています。');
+        }
         const text = await res.text();
+        if (Buffer.byteLength(text, 'utf8') > MAX_RESPONSE_BYTES) {
+          throw new Error('ローカル API の応答サイズが上限（1 MiB）を超えています。');
+        }
         let json = null;
         if (text) {
           try {
@@ -266,7 +284,14 @@ export const TOOLS = [
 ];
 
 const MAC_RE = /^([0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2}$/;
-const IPV4_RE = /^(?:\d{1,3}\.){3}\d{1,3}$/;
+const SAFE_PEER_RE = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/;
+
+export function isValidIpv4(raw) {
+  if (typeof raw !== 'string') return false;
+  const parts = raw.split('.');
+  if (parts.length !== 4) return false;
+  return parts.every((p) => /^(?:0|[1-9]\d{0,2})$/.test(p) && Number(p) <= 255);
+}
 
 function okText(text) {
   return { content: [{ type: 'text', text }] };
@@ -365,14 +390,14 @@ export function createMcpServer({
 
         case 'tailremote_wake': {
           const target = typeof a.target === 'string' ? a.target.trim() : '';
-          if (!target || target.length > 128) {
-            return errText('起動対象のピア名または MAC アドレスを指定してください。');
+          if (!target || target.length > 128 || (!MAC_RE.test(target) && !SAFE_PEER_RE.test(target))) {
+            return errText('起動対象は有効なピア名（英数字・._-）または MAC アドレス（AA:BB:CC:DD:EE:FF）で指定してください。');
           }
           const payload = MAC_RE.test(target) ? { mac: target } : { peer: target };
           if (a.broadcast !== undefined) {
             const b = String(a.broadcast).trim();
-            if (!IPV4_RE.test(b)) {
-              return errText('broadcast は有効な IPv4 アドレスで指定してください。');
+            if (!isValidIpv4(b)) {
+              return errText('broadcast は有効な IPv4 アドレス（各オクテット 0〜255）で指定してください。');
             }
             payload.broadcast = b;
           }
@@ -471,8 +496,17 @@ export function createMcpServer({
 function runStdio() {
   const server = createMcpServer();
   const rl = createInterface({ input: process.stdin, crlfDelay: Infinity });
+  let chain = Promise.resolve();
 
-  rl.on('line', async (line) => {
+  async function processLine(line) {
+    if (Buffer.byteLength(line, 'utf8') > MAX_LINE_BYTES) {
+      process.stdout.write(JSON.stringify({
+        jsonrpc: '2.0',
+        id: null,
+        error: { code: -32600, message: 'Request too large' },
+      }) + '\n');
+      return;
+    }
     const trimmed = line.trim();
     if (!trimmed) return;
     let msg;
@@ -490,6 +524,16 @@ function runStdio() {
     if (response !== null) {
       process.stdout.write(JSON.stringify(response) + '\n');
     }
+  }
+
+  rl.on('line', (line) => {
+    chain = chain.then(() => processLine(line)).catch((err) => {
+      process.stdout.write(JSON.stringify({
+        jsonrpc: '2.0',
+        id: null,
+        error: { code: -32603, message: err?.message || 'Internal error' },
+      }) + '\n');
+    });
   });
 }
 

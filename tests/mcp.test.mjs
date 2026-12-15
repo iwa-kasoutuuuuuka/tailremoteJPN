@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import http from 'node:http';
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   TOOLS,
   createMcpServer,
+  isValidIpv4,
   validateLocalBaseUrl,
 } from '../mcp/tailremote-mcp.mjs';
 
@@ -137,7 +139,88 @@ test('MCP tools validate invalid arguments safely', async () => {
   assert.equal((await server.callTool('tailremote_direct_config', {})).isError, true);
   assert.equal((await server.callTool('tailremote_display_add', { width: 100, height: 100 })).isError, true);
   assert.equal((await server.callTool('tailremote_wake', { target: '' })).isError, true);
+  assert.equal((await server.callTool('tailremote_wake', { target: '--evil-flag' })).isError, true);
+  assert.equal((await server.callTool('tailremote_wake', { target: 'pc\ninjected' })).isError, true);
+  assert.equal((await server.callTool('tailremote_wake', { target: 'pc', broadcast: '999.999.999.999' })).isError, true);
   assert.equal((await server.callTool('tailremote_wake', { target: 'pc', broadcast: 'bad-ip' })).isError, true);
+  assert.equal(isValidIpv4('192.168.1.255'), true);
+  assert.equal(isValidIpv4('256.0.0.1'), false);
+  assert.equal(isValidIpv4('01.2.3.4'), false);
+});
+
+test('MCP E2E subprocess talks to a real local HTTP mock host with Origin check and rejects oversized lines', async () => {
+  const received = [];
+  const mockHost = http.createServer((req, res) => {
+    let body = '';
+    req.on('data', (c) => { body += c; });
+    req.on('end', () => {
+      received.push({ method: req.method, url: req.url, origin: req.headers.origin, body });
+      if (req.headers.origin !== `http://127.0.0.1:${mockHost.address().port}`) {
+        res.writeHead(403, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Forbidden origin' }));
+        return;
+      }
+      if (req.url === '/api/status') {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ name: 'TestHost', url: 'https://testhost.ts.net:7443', displays: [] }));
+        return;
+      }
+      if (req.url === '/api/direct') {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ enabled: true, port: 18100 }));
+        return;
+      }
+      res.writeHead(404, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Not found' }));
+    });
+  });
+
+  await new Promise((resolve) => mockHost.listen(0, '127.0.0.1', resolve));
+  const port = mockHost.address().port;
+
+  try {
+    const child = spawn(process.execPath, [MCP_ENTRY], {
+      stdio: ['pipe', 'pipe', 'pipe'],
+      env: { ...process.env, TAILREMOTE_API_URL: `http://127.0.0.1:${port}` },
+    });
+    const responses = [];
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('MCP E2E timed out')), 5000);
+      let buf = '';
+      child.stdout.on('data', (chunk) => {
+        buf += chunk.toString('utf8');
+        let idx;
+        while ((idx = buf.indexOf('\n')) >= 0) {
+          const line = buf.slice(0, idx).trim();
+          buf = buf.slice(idx + 1);
+          if (line) responses.push(JSON.parse(line));
+          if (responses.length >= 4) {
+            clearTimeout(timer);
+            resolve();
+          }
+        }
+      });
+      child.on('error', reject);
+      child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2024-11-05' } }) + '\n');
+      child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'tailremote_status', arguments: {} } }) + '\n');
+      child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'tailremote_direct_config', arguments: { enabled: true, port: 18100 } } }) + '\n');
+      child.stdin.write('{"jsonrpc":"2.0","id":4,"pad":"' + 'A'.repeat(70000) + '"}\n');
+      child.stdin.end();
+    });
+    child.kill();
+
+    assert.equal(responses[0].result.serverInfo.name, 'tailremote-mcp');
+    const st = JSON.parse(responses[1].result.content[0].text);
+    assert.equal(st.name, 'TestHost');
+    assert.equal(st.url, 'https://testhost.ts.net:7443');
+    const dir = JSON.parse(responses[2].result.content[0].text);
+    assert.equal(dir.enabled, true);
+    assert.equal(dir.port, 18100);
+    assert.equal(responses[3].error.code, -32600);
+    assert.equal(received[0].origin, `http://127.0.0.1:${port}`);
+  } finally {
+    mockHost.close();
+  }
 });
 
 test('MCP stdio subprocess responds to initialize and tools/list', async () => {

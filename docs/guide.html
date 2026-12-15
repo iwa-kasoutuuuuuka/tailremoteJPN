@@ -581,6 +581,10 @@
       <div class="card">
         <h3>MCP サーバー設定（Claude Desktop / Antigravity）</h3>
         <p><code>node</code> が入っていれば <code>npm install</code> 不要でそのまま利用できます（詳細: <a href="../mcp/README.md">mcp/README.md</a>）。</p>
+        <div class="callout green">
+          <strong>セキュリティ設計（検証済み）:</strong>
+          MCP サーバーはローカルホスト（<code>127.0.0.1</code> / <code>localhost</code>）のみへ通信を限定し、<code>Origin</code> ヘッダー検証・リダイレクト拒否・入力サイズ上限（64 KiB）・IPv4/ポート/ピア名の厳密バリデーション・<code>execFile</code> 非シェル実行・リクエスト直列キュー処理を備えています。
+        </div>
         <pre><code>{
   "mcpServers": {
     "tailremote": {

@@ -80,6 +80,9 @@ https://tailremote.com/SKILL.md を読んで、このマシンに TailRemote を
   - **TailRTC 高速化**: 初回ピア発見時の即時 STUN RTT 計測で初期 BWE 帯域・WAN ペーシングを最適化、Windows CNG AES-CTR を 1 パケット＝1 回の `BCryptEncrypt` バッチ暗号化へ統合、Annex B スキャンを `memchr` 高速化、RTX 未使用時の履歴コピーを省略。
   - **Web 入力応答性**: 非信頼マウスチャネルの信頼チャネル待機を解除し、クリーン回線での 120Hz ドラッグ追従性を向上。
   - **Windows ホスト最適化**: DXGI カーソル移動のみフレームのフル画面コピー／エンコード回避、不要な `lastFrame_` フルコピー撤廃、色変換定数バッファ差分更新、H.264 長 GOP 化＆低遅延 MFT 設定再適用＆出力バッファ再利用、`Input.cpp` の仮想画面サイズキャッシュ＆`SendInput` バッチ化、WASAPI ループバックの Float32 直接 `tailopus_encode_float()` 化。
+- **セキュリティ強化 & 検証済み**:
+  - **MCP サーバー堅牢化 (`mcp/tailremote-mcp.mjs`)**: ローカルホスト限定検証（SSRF 防止）、`Origin` ヘッダー必須付与、リダイレクト拒否、1 行 64 KiB / 応答 1 MiB 上限（DoS 防止）、厳密な IPv4 オクテット・ピア名・ポート検証、stdio リクエストの直列キュー化による競合状態防止、`execFile` によるシェル非経由実行。
+  - **自動テスト検証**: Web & MCP 単体＋実 HTTP 結合テスト **80 / 80 パス**、Windows x64 ビルド・単体テスト・HTTP 契約テストパス、Linux ホストビルド・テストパス、TailRTC C 単体テスト（ASan/UBSan）パス。
 
 <br />
 
