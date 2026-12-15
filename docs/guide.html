@@ -579,6 +579,17 @@
     <section id="cli">
       <h2>7. CLI コマンド &amp; トラブルシューティング</h2>
       <div class="card">
+        <h3>MCP サーバー設定（Claude Desktop / Antigravity）</h3>
+        <p><code>node</code> が入っていれば <code>npm install</code> 不要でそのまま利用できます（詳細: <a href="../mcp/README.md">mcp/README.md</a>）。</p>
+        <pre><code>{
+  "mcpServers": {
+    "tailremote": {
+      "command": "node",
+      "args": ["&lt;リポジトリのパス&gt;/mcp/tailremote-mcp.mjs"]
+    }
+  }
+}</code></pre>
+
         <h3>主な CLI コマンド</h3>
         <pre><code>tailremote start                                           # バックグラウンドでホストを起動
 tailremote status                                          # 状態・URL・ディスプレイ・ピア一覧を表示

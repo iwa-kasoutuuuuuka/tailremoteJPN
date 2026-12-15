@@ -175,9 +175,22 @@ Apple M3 Pro（`macOS 27.2`, `swift test -c release`, commit `55cca6c`）にて�
 
 <br />
 
-## CLI と AI エージェント自動化
+## CLI・MCP サーバー（Claude Desktop / Antigravity 対応）
 
-macOS・Windows・Omarchy のすべてで、人間にも AI エージェントにも読みやすい `tailremote` CLI を同梱しています（詳細は [SKILL.md](SKILL.md)）：
+macOS・Windows・Omarchy のすべてで `tailremote` CLI を同梱しているほか、**外部依存ゼロの MCP サーバー（[`mcp/tailremote-mcp.mjs`](mcp/tailremote-mcp.mjs)）** により Claude Desktop や Antigravity から自然言語でホストの起動・URL 取得・仮想ディスプレイ操作・ダイレクト接続切替・Wake-on-LAN が行えます（設定手順は **[mcp/README.md](mcp/README.md)** を参照）。
+
+```json
+{
+  "mcpServers": {
+    "tailremote": {
+      "command": "node",
+      "args": ["<リポジトリのパス>/mcp/tailremote-mcp.mjs"]
+    }
+  }
+}
+```
+
+CLI コマンド例（詳細は [SKILL.md](SKILL.md)）：
 
 ```sh
 tailremote start                                           # ホストをサイレント起動して URL を表示 (Omarchy: tailremote up)
