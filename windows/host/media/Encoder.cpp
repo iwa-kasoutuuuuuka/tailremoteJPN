@@ -391,7 +391,7 @@ bool Encoder::drainOutput(const Packet& callback, std::string* err) {
     if (providesSamples_) {
         sample.Attach(outBuf.pSample);
     } else {
-        sample = allocSample;
+        sample = reusableOutSample_;
     }
     if (!sample) return true;
 
